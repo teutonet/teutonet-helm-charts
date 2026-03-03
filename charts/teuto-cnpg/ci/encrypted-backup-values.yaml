@@ -1,0 +1,12 @@
+backup:
+  encrypted: true
+  schedule: "0 0 0 * * *"
+  retentionPolicy: "4w"
+  s3:
+    path: "s3://test/path"
+    endpointURL: "endpointURL"
+    secret:
+      name: "MeinNameIstNichtGeheim"
+      accessKeyId: "dasjhiodsadas"
+      accessSecretKey: "jiopidasda"
+      encryptionPass: "ENCRYPTIONPASS"
