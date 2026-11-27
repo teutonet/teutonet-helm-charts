@@ -34,6 +34,10 @@ spec:
               image: {{ include "common.images.image" (dict "imageRoot" .Values.global.etcd.image "global" .Values.global) }}
               imagePullPolicy: {{ include "common.images.pullPolicy" .Values.global.etcd.image }}
               name: etcd-defrag
+              resources:
+                requests:
+                  memory: 64Mi
+                  cpu: 10m
               securityContext:
                 runAsGroup: 1000
                 runAsUser: {{ .hosted | ternary 1000 0 }}
@@ -51,6 +55,8 @@ spec:
                   name: etcd-certs
                   readOnly: true
           dnsPolicy: ClusterFirst
+          priorityClassName: system-cluster-critical
+          enableServiceLinks: false
           restartPolicy: OnFailure
           {{- if not .hosted }}
           hostNetwork: true

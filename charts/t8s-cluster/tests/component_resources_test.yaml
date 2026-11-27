@@ -1,0 +1,188 @@
+suite: component resource requests and priority classes
+templates:
+  - templates/management-cluster/autoscaler.yaml
+  - templates/management-cluster/storageVersionMigration.yaml
+  - templates/workload-cluster/cni-cilium.yaml
+  - templates/workload-cluster/cloud-controller-manager.yaml
+  - templates/workload-cluster/cinder-csi-plugin/cinder-csi-plugin.yaml
+release:
+  name: my-cluster
+set:
+  cloud: my-cloud
+kubernetesProvider:
+  scheme:
+    v1/Secret:
+      gvr:
+        version: v1
+        resource: secrets
+      namespaced: true
+    gateway.networking.k8s.io/v1/Gateway:
+      gvr:
+        group: gateway.networking.k8s.io
+        version: v1
+        resource: gateways
+      namespaced: true
+    fluxcd.controlplane.io/v1/ResourceSet:
+      gvr:
+        group: fluxcd.controlplane.io
+        version: v1
+        resource: resourcesets
+      namespaced: true
+    helm.toolkit.fluxcd.io/v2/HelmRelease:
+      gvr:
+        group: helm.toolkit.fluxcd.io
+        version: v2
+        resource: helmreleases
+      namespaced: true
+tests:
+  - it: autoscaler gets requests and a priority class
+    template: templates/management-cluster/autoscaler.yaml
+    set:
+      nodePools.workers.flavor: m1.medium
+      nodePools.workers.replicas: 1
+      nodePools.workers.maxReplicas: 3
+    asserts:
+      - equal:
+          path: spec.values.resources
+          value:
+            requests:
+              memory: 128Mi
+              cpu: 25m
+      - equal:
+          path: spec.values.priorityClassName
+          value: system-cluster-critical
+
+  - it: storage version migration containers get requests and a priority class
+    template: templates/management-cluster/storageVersionMigration.yaml
+    set:
+      version:
+        major: 1
+        minor: 36
+        patch: 0
+    capabilities:
+      majorVersion: "1"
+      minorVersion: "36"
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.enableServiceLinks
+          value: false
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.initContainers[0].resources.requests
+          value:
+            memory: 32Mi
+            cpu: 10m
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.initContainers[1].resources.requests
+          value:
+            memory: 32Mi
+            cpu: 10m
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests
+          value:
+            memory: 32Mi
+            cpu: 10m
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[1].resources.requests
+          value:
+            memory: 32Mi
+            cpu: 10m
+
+  - it: cilium components get requests and priority classes
+    template: templates/workload-cluster/cni-cilium.yaml
+    asserts:
+      - equal:
+          path: spec.resources[0].spec.values.resources.requests
+          value:
+            memory: 384Mi
+            cpu: 100m
+      - equal:
+          path: spec.resources[0].spec.values.envoy.resources.requests
+          value:
+            memory: 32Mi
+            cpu: 10m
+      - equal:
+          path: spec.resources[0].spec.values.envoy.priorityClassName
+          value: system-node-critical
+      - equal:
+          path: spec.resources[0].spec.values.operator.resources.requests
+          value:
+            memory: 128Mi
+            cpu: 10m
+      - equal:
+          path: spec.resources[0].spec.values.operator.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.resources[0].spec.values.hubble.relay.resources.requests
+          value:
+            memory: 64Mi
+            cpu: 5m
+      - equal:
+          path: spec.resources[0].spec.values.hubble.ui.backend.resources.requests
+          value:
+            memory: 48Mi
+            cpu: 5m
+      - equal:
+          path: spec.resources[0].spec.values.hubble.ui.frontend.resources.requests
+          value:
+            memory: 16Mi
+            cpu: 5m
+      - equal:
+          path: spec.resources[0].spec.values.certgen.resources.requests
+          value:
+            memory: 32Mi
+            cpu: 5m
+      - equal:
+          path: spec.resources[0].spec.values.certgen.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.resources[0].spec.values.hubble.relay.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.resources[0].spec.values.hubble.ui.priorityClassName
+          value: system-cluster-critical
+
+  - it: cloud controller manager gets requests
+    template: templates/workload-cluster/cloud-controller-manager.yaml
+    asserts:
+      - equal:
+          path: spec.values.resources.requests
+          value:
+            memory: 48Mi
+            cpu: 10m
+
+  - it: cinder csi containers get requests
+    template: templates/workload-cluster/cinder-csi-plugin/cinder-csi-plugin.yaml
+    asserts:
+      - equal:
+          path: spec.values.csi.plugin.resources.requests
+          value:
+            memory: 32Mi
+            cpu: 10m
+      - equal:
+          path: spec.values.csi.attacher.resources.requests
+          value:
+            memory: 32Mi
+            cpu: 5m
+      - equal:
+          path: spec.values.csi.provisioner.resources.requests
+          value:
+            memory: 32Mi
+            cpu: 5m
+      - equal:
+          path: spec.values.csi.resizer.resources.requests
+          value:
+            memory: 32Mi
+            cpu: 5m
+      - equal:
+          path: spec.values.csi.livenessprobe.resources.requests
+          value:
+            memory: 24Mi
+            cpu: 5m
+      - equal:
+          path: spec.values.csi.nodeDriverRegistrar.resources.requests
+          value:
+            memory: 24Mi
+            cpu: 5m

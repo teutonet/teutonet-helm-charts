@@ -169,7 +169,48 @@
           "uniqueItems": true
         },
         "resources": {
-          "$ref": "#/$defs/resourceRequirements"
+          "$ref": "#/$defs/resourceRequirements",
+          "description": "Resources of the kube-apiserver"
+        },
+        "etcd": {
+          "type": "object",
+          "description": "Hosted control planes only",
+          "properties": {
+            "resources": {
+              "$ref": "#/$defs/resourceRequirements"
+            }
+          },
+          "additionalProperties": false
+        },
+        "controllerManager": {
+          "type": "object",
+          "description": "Hosted control planes only",
+          "properties": {
+            "resources": {
+              "$ref": "#/$defs/resourceRequirements"
+            }
+          },
+          "additionalProperties": false
+        },
+        "scheduler": {
+          "type": "object",
+          "description": "Hosted control planes only",
+          "properties": {
+            "resources": {
+              "$ref": "#/$defs/resourceRequirements"
+            }
+          },
+          "additionalProperties": false
+        },
+        "konnectivity": {
+          "type": "object",
+          "description": "Hosted control planes only, resources of the konnectivity server next to the kube-apiserver",
+          "properties": {
+            "resources": {
+              "$ref": "#/$defs/resourceRequirements"
+            }
+          },
+          "additionalProperties": false
         },
         "etcdBackup": {
           "type": "boolean",

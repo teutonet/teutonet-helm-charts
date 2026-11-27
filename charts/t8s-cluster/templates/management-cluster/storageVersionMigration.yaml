@@ -21,6 +21,8 @@ spec:
       backoffLimit: 2
       template:
         spec:
+          priorityClassName: system-cluster-critical
+          enableServiceLinks: false
           restartPolicy: Never
           automountServiceAccountToken: false
           securityContext:
@@ -34,6 +36,10 @@ spec:
             - name: plan-create
               image: {{ $busyboxImage }}
               imagePullPolicy: {{ include "common.images.pullPolicy" .Values.global.busybox.image }}
+              resources: &toolResources
+                requests:
+                  memory: 32Mi
+                  cpu: 10m
               securityContext: &toolSecurityContext
                 readOnlyRootFilesystem: true
                 privileged: false
@@ -64,6 +70,7 @@ spec:
             - name: plan-delete
               image: {{ $busyboxImage }}
               imagePullPolicy: {{ include "common.images.pullPolicy" .Values.global.busybox.image }}
+              resources: *toolResources
               securityContext: *toolSecurityContext
               volumeMounts: *toolVolumeMounts
               command:
@@ -77,6 +84,7 @@ spec:
             - name: create
               image: {{ $busyboxImage }}
               imagePullPolicy: {{ include "common.images.pullPolicy" .Values.global.busybox.image }}
+              resources: *toolResources
               securityContext: *toolSecurityContext
               volumeMounts: *toolVolumeMounts
               command:
@@ -91,6 +99,7 @@ spec:
             - name: delete
               image: {{ $busyboxImage }}
               imagePullPolicy: {{ include "common.images.pullPolicy" .Values.global.busybox.image }}
+              resources: *toolResources
               securityContext: *toolSecurityContext
               volumeMounts: *toolVolumeMounts
               command:

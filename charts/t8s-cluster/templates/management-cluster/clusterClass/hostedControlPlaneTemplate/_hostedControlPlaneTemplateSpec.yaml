@@ -4,6 +4,10 @@ Here we are generating a hash suffix.
 This function needs the whole `$` context to be able to use `.Files.Get`
 */}}
 {{- define "t8s-cluster.clusterClass.hostedControlPlaneTemplate.spec" -}}
+{{- $apiServerDefaults := dict -}}
+{{- if not (dig "resources" "limits" "cpu" "" .Values.controlPlane) -}}
+  {{- $apiServerDefaults = dict "resources" (dict "requests" (dict "cpu" "250m")) -}}
+{{- end -}}
 deployment:
   apiServer:
     mounts:
@@ -17,7 +21,10 @@ deployment:
           {{- end }}
           items: {{- toYaml $items | nindent 10 }}
     args: {{- include "t8s-cluster.clusterClass.args.apiServer" (dict "context" .) | nindent 6 }}
-    resources: {{- include "common.resources" .Values.controlPlane | nindent 6 }}
+    resources: {{- include "common.resources" (mustMerge (deepCopy .Values.controlPlane) $apiServerDefaults) | nindent 6 }}
+    priorityClassName: system-cluster-critical
+    konnectivity:
+      resources: {{- include "common.resources" .Values.controlPlane.konnectivity | nindent 8 }}
     audit:
       webhook:
         targets:
@@ -28,21 +35,37 @@ deployment:
       policy: {{- include "t8s-cluster.clusterClass.apiServer.auditPolicyRules" (dict) | nindent 8 }}
   controllerManager:
     args: {{- include "t8s-cluster.clusterClass.args.controllerManager" (dict "context" .) | nindent 6 }}
-    resources: {{- include "common.resources" .Values.controlPlane | nindent 6 }}
+    resources: {{- include "common.resources" .Values.controlPlane.controllerManager | nindent 6 }}
+    priorityClassName: system-cluster-critical
     replicas: 1
   scheduler:
     args: {{- include "t8s-cluster.clusterClass.args.scheduler" (dict) | nindent 6 }}
-    resources: {{- include "common.resources" .Values.controlPlane | nindent 6 }}
+    resources: {{- include "common.resources" .Values.controlPlane.scheduler | nindent 6 }}
+    priorityClassName: system-cluster-critical
     replicas: 1
+etcd:
+  resources: {{- include "common.resources" .Values.controlPlane.etcd | nindent 4 }}
+  priorityClassName: system-cluster-critical
   {{- $backupSecret := lookup "v1" "Secret" "capi-hosted-control-plane-system" "etcd-backup" -}}
   {{- if $backupSecret }}
-etcd:
   backup:
     schedule: "@daily"
     secret:
       name: etcd-backup
       namespace: capi-hosted-control-plane-system
   {{- end }}
+coredns:
+  resources:
+    requests:
+      memory: 64Mi
+      cpu: 20m
+  priorityClassName: system-cluster-critical
+konnectivityClient:
+  resources:
+    requests:
+      memory: 48Mi
+      cpu: 10m
+  priorityClassName: system-cluster-critical
 kubeProxy:
   disabled: {{ .Values.controlPlane.hosted }}
 {{- with .Values.oidcProviders }}
