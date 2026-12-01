@@ -126,7 +126,7 @@ function generateChartSbom() {
         created: $created,
         creators: ["Tool: teutonet-helm-charts/generate-sbom.sh"]
       },
-      packages: [{
+      packages: ([{
         name: $name,
         SPDXID: $chartRef,
         versionInfo: $version,
@@ -161,9 +161,9 @@ function generateChartSbom() {
           }],
           primaryPackagePurpose: "APPLICATION"
         }
-      ],
+      ]),
       files: [],
-      relationships: [{
+      relationships: ([{
         spdxElementId: "SPDXRef-DOCUMENT",
         relatedSpdxElement: $chartRef,
         relationshipType: "DESCRIBES"
@@ -173,7 +173,7 @@ function generateChartSbom() {
           relatedSpdxElement: .SPDXID,
           relationshipType: "DEPENDS_ON"
         }
-      ]
+      ])
     }
   ' >"$tmpDir/chart.spdx.json"
 
