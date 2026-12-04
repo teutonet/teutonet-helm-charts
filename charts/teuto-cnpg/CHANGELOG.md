@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.0](https://github.com/teutonet/teutonet-helm-charts/compare/teuto-cnpg-v3.1.0...teuto-cnpg-v3.2.0) (2026-12-04)
+
+
+### Features
+
+* **teuto-cnpg/backup:** add barman cloud retention policy ([#2586](https://github.com/teutonet/teutonet-helm-charts/issues/2586)) ([0888b60](https://github.com/teutonet/teutonet-helm-charts/commit/0888b603573e4edf1968206399926d73d20b94bc))
+
+
+### Miscellaneous Chores
+
+* **teuto-cnpg/docs:** add description to project ([#2246](https://github.com/teutonet/teutonet-helm-charts/issues/2246)) ([8bf8193](https://github.com/teutonet/teutonet-helm-charts/commit/8bf8193e72a6912b6fad77ff426e0038b246a70b))
+
 ## [3.1.0](https://github.com/teutonet/teutonet-helm-charts/compare/teuto-cnpg-v3.0.0...teuto-cnpg-v3.1.0) (2026-02-04)
 
 
