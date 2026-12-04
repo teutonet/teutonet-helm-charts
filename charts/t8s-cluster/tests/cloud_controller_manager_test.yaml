@@ -84,11 +84,11 @@ tests:
           path: spec.postRenderers[0].kustomize.patches[0].patch
           pattern: "value: delete"
 
-  - it: re-adds nodes delete RBAC when a minor without own chart pin falls back to the 2.36 default
+  - it: re-adds nodes delete RBAC when the selected chart is on the 2.36 line
     set:
       cni: cilium
       version:
-        minor: 35
+        minor: 36
     asserts:
       - equal:
           path: spec.postRenderers[0].kustomize.patches[0].target.kind
