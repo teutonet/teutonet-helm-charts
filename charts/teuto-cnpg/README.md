@@ -1,12 +1,12 @@
 <!-- vim: set ft=markdown: --># teuto-cnpg
 
-![Version: 3.1.0](https://img.shields.io/badge/Version-3.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 3.2.0](https://img.shields.io/badge/Version-3.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
-A Helm chart to abstract the managing of cnpg-databases from the original resource.
+This chart provides a way to create [Cloudnative-PG Helm chart](https://github.com/cloudnative-pg/charts) resources. It abstracts the configuration to be more streamlined and provides a nicer way to manage users.
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | cwrau | <cwr@teuto.net> |  |
 | marvinWolff | <mw@teuto.net> |  |
@@ -366,10 +366,11 @@ Must be one of:
 
 **Description:** See: https://cloudnative-pg.io/documentation/1.16/backup_recovery/
 
-| Property                        | Pattern | Type   | Deprecated | Definition | Title/Description  |
-| ------------------------------- | ------- | ------ | ---------- | ---------- | ------------------ |
-| - [schedule](#backup_schedule ) | No      | string | No         | -          | cron syntax        |
-| + [s3](#backup_s3 )             | No      | object | No         | -          | s3 related options |
+| Property                                      | Pattern | Type   | Deprecated | Definition | Title/Description                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------- | ------- | ------ | ---------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| - [schedule](#backup_schedule )               | No      | string | No         | -          | cron syntax                                                                                                                                                                                                                                                                                           |
+| - [retentionPolicy](#backup_retentionPolicy ) | No      | string | No         | -          | RetentionPolicy is the retention policy to be used for backups and WALs (i.e. '60d'). The retention policy is expressed in the form of \`XXu\` where \`XX\` is a positive integer and \`u\` is in \`[dwm]\` - days, weeks, months. See: https://cloudnative-pg.io/plugin-barman-cloud/docs/retention/ |
+| + [s3](#backup_s3 )                           | No      | object | No         | -          | s3 related options                                                                                                                                                                                                                                                                                    |
 
 ### <a name="backup_schedule"></a>8.1. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > schedule`
 
@@ -385,7 +386,25 @@ Must be one of:
 0 0 0 * * *
 ```
 
-### <a name="backup_s3"></a>8.2. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3`
+### <a name="backup_retentionPolicy"></a>8.2. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > retentionPolicy`
+
+|          |          |
+| -------- | -------- |
+| **Type** | `string` |
+
+**Description:** RetentionPolicy is the retention policy to be used for backups and WALs (i.e. '60d'). The retention policy is expressed in the form of `XXu` where `XX` is a positive integer and `u` is in `[dwm]` - days, weeks, months. See: https://cloudnative-pg.io/plugin-barman-cloud/docs/retention/
+
+**Example:**
+
+```yaml
+30d
+```
+
+| Restrictions                      |                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Must match regular expression** | ```^[1-9][0-9]*[dwm]$``` [Test](https://regex101.com/?regex=%5E%5B1-9%5D%5B0-9%5D%2A%5Bdwm%5D%24&testString=%2230d%22) |
+
+### <a name="backup_s3"></a>8.3. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3`
 
 |                           |                                                                |
 | ------------------------- | -------------------------------------------------------------- |
@@ -400,7 +419,7 @@ Must be one of:
 | + [endpointURL](#backup_s3_endpointURL ) | No      | string | No         | -          | url of the api endpoint   |
 | - [secret](#backup_s3_secret )           | No      | object | No         | -          | -                         |
 
-#### <a name="backup_s3_path"></a>8.2.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > path`
+#### <a name="backup_s3_path"></a>8.3.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > path`
 
 |          |          |
 | -------- | -------- |
@@ -408,7 +427,7 @@ Must be one of:
 
 **Description:** s3 path to write files to
 
-#### <a name="backup_s3_endpointURL"></a>8.2.2. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > endpointURL`
+#### <a name="backup_s3_endpointURL"></a>8.3.2. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > endpointURL`
 
 |          |          |
 | -------- | -------- |
@@ -416,7 +435,7 @@ Must be one of:
 
 **Description:** url of the api endpoint
 
-#### <a name="backup_s3_secret"></a>8.2.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret`
+#### <a name="backup_s3_secret"></a>8.3.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret`
 
 |                           |                                                                |
 | ------------------------- | -------------------------------------------------------------- |
@@ -429,20 +448,20 @@ Must be one of:
 | - [accessKeyId](#backup_s3_secret_accessKeyId )         | No      | string | No         | -          | -                 |
 | - [accessSecretKey](#backup_s3_secret_accessSecretKey ) | No      | string | No         | -          | -                 |
 
-##### <a name="backup_s3_secret_name"></a>8.2.3.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > secret > name`
+##### <a name="backup_s3_secret_name"></a>8.3.3.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > secret > name`
 
 |          |          |
 | -------- | -------- |
 | **Type** | `string` |
 
-##### <a name="backup_s3_secret_accessKeyId"></a>8.2.3.2. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessKeyId`
+##### <a name="backup_s3_secret_accessKeyId"></a>8.3.3.2. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessKeyId`
 
 |             |                   |
 | ----------- | ----------------- |
 | **Type**    | `string`          |
 | **Default** | `"ACCESS_KEY_ID"` |
 
-##### <a name="backup_s3_secret_accessSecretKey"></a>8.2.3.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessSecretKey`
+##### <a name="backup_s3_secret_accessSecretKey"></a>8.3.3.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessSecretKey`
 
 |             |                       |
 | ----------- | --------------------- |
@@ -522,4 +541,3 @@ cloudnative-pg/postgresql
 | **Type** | `string` |
 
 ----------------------------------------------------------------------------------------------------------------------------
-
