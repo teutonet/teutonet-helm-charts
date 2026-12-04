@@ -19,12 +19,19 @@ spec:
   imageName: {{ include "common.images.image" (dict "imageRoot" .Values.databaseImage "global" .Values.global) }}
   instances: {{ .Values.instances }}
   logLevel: {{ .Values.logLevel }}
-  {{- if .Values.backup }}
+  {{- with .Values.backup }}
   plugins:
+  {{- if .encrypted }}
+  - name: pgbackrest.dalibo.com
+    isWALArchiver: true
+    parameters:
+      stanzaRef: {{ $.Release.Name }}
+  {{- else }}
   - name: barman-cloud.cloudnative-pg.io
     isWALArchiver: true
     parameters:
-      barmanObjectName: {{ .Release.Name }}
+      barmanObjectName: {{ $.Release.Name }}
+  {{- end }}
   {{- end }}
   managed:
     {{- $roles := dict -}}

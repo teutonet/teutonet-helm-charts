@@ -1,0 +1,40 @@
+{{- if (.Values.backup).encrypted }}
+{{- $destination := urlParse .Values.backup.s3.path -}}
+{{- $retentionDays := 0 -}}
+{{- with .Values.backup.retentionPolicy -}}
+  {{- $retentionDays = mul (regexFind "^[0-9]+" .) (get (dict "d" 1 "w" 7 "m" 30) (regexFind "[dwm]$" .)) -}}
+{{- end }}
+apiVersion: pgbackrest.dalibo.com/v1
+kind: Stanza
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "common.labels.standard" . | nindent 4 }}
+spec:
+  stanzaConfiguration:
+    name: main
+    s3Repositories:
+      - bucket: {{ $destination.host | quote }}
+        repoPath: {{ $destination.path | default "/" | quote }}
+        endpoint: {{ .Values.backup.s3.endpointURL | quote }}
+        {{- /* boto3 (used by barman-cloud) signs with us-east-1 when no region is set, mirror that */}}
+        region: us-east-1
+        uriStyle: path
+        verifyTLS: true
+        {{- if $retentionDays }}
+        retentionPolicy:
+          full: {{ $retentionDays }}
+          fullType: time
+        {{- end }}
+        cipherConfig:
+          encryptionPass:
+            name: {{ .Values.backup.s3.secret.name }}
+            key: {{ .Values.backup.s3.secret.encryptionPass | default "ENCRYPTION_PASS" }}
+        secretRef:
+          accessKeyId:
+            name: {{ .Values.backup.s3.secret.name }}
+            key: {{ .Values.backup.s3.secret.accessKeyId | default "ACCESS_KEY_ID" }}
+          secretAccessKey:
+            name: {{ .Values.backup.s3.secret.name }}
+            key: {{ .Values.backup.s3.secret.accessSecretKey | default "ACCESS_SECRET_KEY" }}
+{{- end }}

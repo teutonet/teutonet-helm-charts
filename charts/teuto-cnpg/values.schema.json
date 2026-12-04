@@ -180,10 +180,15 @@
         "retentionPolicy": {
           "type": "string",
           "pattern": "^[1-9][0-9]*[dwm]$",
-          "description": "RetentionPolicy is the retention policy to be used for backups and WALs (i.e. '60d'). The retention policy is expressed in the form of `XXu` where `XX` is a positive integer and `u` is in `[dwm]` - days, weeks, months. See: https://cloudnative-pg.io/plugin-barman-cloud/docs/retention/",
+          "description": "RetentionPolicy is the retention policy to be used for backups and WALs (i.e. '60d'). The retention policy is expressed in the form of `XXu` where `XX` is a positive integer and `u` is in `[dwm]` - days, weeks, months. For encrypted backups this is translated to a time based full backup retention in days (a month being 30 days). See: https://cloudnative-pg.io/plugin-barman-cloud/docs/retention/",
           "examples": [
             "30d"
           ]
+        },
+        "encrypted": {
+          "type": "boolean",
+          "default": false,
+          "description": "Encrypt backups. Uses the pgBackRest plugin instead of barman-cloud, `s3.path` has to be of the form `s3://<bucket>/<path>`. Switching an existing cluster requires an empty target bucket/path, see the migration section in the README."
         },
         "s3": {
           "type": "object",
@@ -195,7 +200,11 @@
           "properties": {
             "path": {
               "type": "string",
-              "description": "s3 path to write files to"
+              "description": "s3 path to write files to",
+              "examples": [
+                "s3://backup/",
+                "s3://backup/my-cluster"
+              ]
             },
             "endpointURL": {
               "type": "string",
@@ -214,6 +223,11 @@
                 "accessSecretKey": {
                   "type": "string",
                   "default": "ACCESS_SECRET_KEY"
+                },
+                "encryptionPass": {
+                  "type": "string",
+                  "default": "ENCRYPTION_PASS",
+                  "description": "key in the secret containing the passphrase used to encrypt the backups, only used if `encrypted` is set"
                 }
               },
               "additionalProperties": false,
@@ -223,6 +237,27 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "if": {
+        "properties": {
+          "encrypted": {
+            "const": true
+          }
+        },
+        "required": [
+          "encrypted"
+        ]
+      },
+      "then": {
+        "properties": {
+          "s3": {
+            "properties": {
+              "path": {
+                "pattern": "^s3://[^/]+(/.*)?$"
+              }
+            }
+          }
         }
       },
       "additionalProperties": false
