@@ -107,9 +107,6 @@ licenses:
   docker.io/velero/velero-plugin-for-aws:
     license: Apache-2.0
     licenseLink: https://raw.githubusercontent.com/vmware-tanzu/velero-plugin-for-aws/refs/heads/main/LICENSE
-  docker.io/vladgh/gpg:
-    license: Apache-2.0
-    licenseLink: https://raw.githubusercontent.com/vladgh/docker_base_images/refs/heads/main/LICENSE
   ghcr.io/aquasecurity/trivy-operator:
     license: Apache-2.0
     licenseLink: https://raw.githubusercontent.com/aquasecurity/trivy-operator/refs/heads/main/LICENSE
@@ -131,6 +128,9 @@ licenses:
   ghcr.io/teutonet/oci-images/ckan:
     license: MIT
     licenseLink: https://raw.githubusercontent.com/teutonet/oci-images/refs/heads/main/LICENSE
+  ghcr.io/teutonet/oci-images/gnupg:
+    license: GPL-3.0-or-later
+    licenseLink: https://raw.githubusercontent.com/gpg/gnupg/refs/heads/master/COPYING
   ghcr.io/teutonet/oci-images/solr-ckan:
     license: MIT
     licenseLink: https://raw.githubusercontent.com/teutonet/oci-images/refs/heads/main/LICENSE

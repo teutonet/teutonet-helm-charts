@@ -151,3 +151,76 @@ tests:
         documentSelector:
           path: spec.url
           value: https://github.com/group/name.git
+
+  - it: gpg key job runs gpg directly without a shell
+    set:
+      global.clusterName: my-cluster
+      flux.gitRepositories.main.url: https://github.com/group/name.git
+      flux.gitRepositories.main.decryption.provider: sops
+    asserts:
+      - equal:
+          path: data["key-parameters"]
+          value: |-
+            %no-protection
+            Key-Type: eddsa
+            Key-Curve: ed25519
+            Subkey-Type: ecdh
+            Subkey-Curve: cv25519
+            Name-Real: my-cluster-main
+            Name-Email: root+my-cluster-main@teuto.net
+            Expire-Date: 0
+        documentSelector:
+          path: kind
+          value: ConfigMap
+      - equal:
+          path: spec.template.spec.initContainers[*].command
+          value:
+            - gpg
+        documentSelector:
+          path: kind
+          value: Job
+      - equal:
+          path: spec.template.spec.initContainers[0].args
+          value:
+            - --batch
+            - --generate-key
+            - /etc/gpg-key-parameters/key-parameters
+        documentSelector:
+          path: kind
+          value: Job
+      - equal:
+          path: spec.template.spec.initContainers[1].args
+          value:
+            - --batch
+            - --armor
+            - --output
+            - /tmp/gnupg/pub.asc
+            - --export
+        documentSelector:
+          path: kind
+          value: Job
+      - equal:
+          path: spec.template.spec.initContainers[2].args
+          value:
+            - --batch
+            - --armor
+            - --output
+            - /tmp/gnupg/sops.asc
+            - --export-secret-key
+        documentSelector:
+          path: kind
+          value: Job
+      - equal:
+          path: spec.template.spec.initContainers[*].securityContext
+          value:
+            readOnlyRootFilesystem: true
+            privileged: false
+            capabilities:
+              drop:
+                - ALL
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+        documentSelector:
+          path: kind
+          value: Job
