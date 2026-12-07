@@ -115,6 +115,15 @@ tests:
       - notMatchRegex:
           path: spec.resources[0].spec.values.static
           pattern: __KUBECTL_IMAGE__
+      - matchRegex:
+          path: spec.resources[0].spec.values.static
+          pattern: 'lookup "v1" "ServiceAccount" "kube-system" "kube-proxy-removal"'
+      - matchRegex:
+          path: spec.resources[0].spec.values.static
+          pattern: 'lookup "rbac.authorization.k8s.io/v1" "ClusterRoleBinding" "" "kube-proxy-removal"'
+      - matchRegex:
+          path: spec.resources[0].spec.values.static
+          pattern: 'ttlSecondsAfterFinished: 3600'
 
   - it: no output once the KubeadmControlPlane skips the kube-proxy addon
     set:

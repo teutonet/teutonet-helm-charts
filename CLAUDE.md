@@ -71,6 +71,7 @@ Try to keep this CLAUDE file up to date with any gotchas you encounter while wor
 
 - `t8s-cluster.helm.resourceIntoCluster` deploys manifests into the workload cluster via the `static` chart, which runs `tpl` over them inside the HelmRelease. With `render` unset the text is passed on untouched, so `{{ }}` (e.g. a `lookup`) is evaluated by the HelmRelease against the workload cluster, not by t8s-cluster against the management cluster. `render: true` evaluates it in t8s-cluster instead.
 - helm-controller only upgrades a release when the chart or values change, never because a `lookup` result changed. Lookup-gated content therefore doesn't disappear on its own; use Helm hooks with `hook-delete-policy: hook-succeeded` for one-off work (see `files/kube-proxy-removal.yaml`).
+- Hook deletion can get lost (e.g. the API connection drops while the control plane rolls). The release then fails, Flux's remediation uninstall keeps hook objects, and a retry whose `lookup` gate is already false never deletes them. Gate the hooks on their own leftovers too and give Jobs `ttlSecondsAfterFinished`.
 - Helm only waits for Jobs and Pods when running hooks, other kinds count as ready once created. `hook-succeeded` deletes all hooks of a phase together after the last one succeeded, so RBAC hooks survive until the Jobs are done.
 - `ClusterClass` deletion is rejected while a `Cluster` still uses it, so `helm uninstall` of a t8s-cluster release fails once and has to be repeated after CAPI finished deleting the cluster.
 
