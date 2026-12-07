@@ -1,6 +1,6 @@
 <!-- vim: set ft=markdown: --># base-cluster
 
-![Version: 13.1.0](https://img.shields.io/badge/Version-13.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 13.2.0](https://img.shields.io/badge/Version-13.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A common base for every kubernetes cluster. This chart bootstraps a cluster with the shared components every teuto.net cluster needs. It is managed via Flux and intended to be installed once, after which Flux takes over further reconciliation of the chart itself.
 
@@ -8,7 +8,7 @@ A common base for every kubernetes cluster. This chart bootstraps a cluster with
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | cwrau | <cwr@teuto.net> |  |
 | marvinWolff | <mw@teuto.net> |  |
@@ -86,6 +86,10 @@ The [descheduler](https://github.com/kubernetes-sigs/descheduler) runs periodica
 and tries to average the load across the nodes by deleting pods on fuller nodes
 so the kube-scheduler can, hopefully, schedule them on nodes with more space.
 
+Nodes are compared against the cluster-wide mean usage (`useDeviationThresholds`)
+instead of fixed percentages, so a nearly full cluster doesn't keep evicting pods
+that the scheduler places right back on the same node.
+
 Additionally, the descheduler also tries to reconcile `topologySpreadConstraints`
 and affinities.
 
@@ -93,6 +97,13 @@ If the cluster is _semi_ underspecced or the individual applications have imperf
 resource requests, the descheduler might lead to period restarting of random pods.
 
 In that case you should disable the descheduler.
+
+Pods owned by a `Job` (including `CronJob` runs) are never evicted, as that would
+throw away the work done so far, unless the pod sets the
+`descheduler.alpha.kubernetes.io/evict` annotation. This is based on the
+`batch.kubernetes.io/job-name` label, so a `Job` with `spec.manualSelector: true`
+needs that label in its pod template to be covered. Overriding `descheduler.profile` replaces the whole
+`pluginConfig` list, so keep the `labelSelector` of the `DefaultEvictor` if you do.
 
 Pods that run a one-off job without a controller to resume it (e.g. CI runners) are
 lost when evicted mid-job. List their namespaces in `descheduler.excludedNamespaces`
@@ -274,6 +285,27 @@ If it's not working, ask your kubernetes hoster or check the
 `--oidc-username-claim`/`--oidc-username-prefix`/`--oidc-groups-claim`/`--oidc-groups-prefix`
 flags on your apiserver.
 
+#### Legacy: ServiceAccounts
+
+**Deprecated, only use this until you have migrated to OIDC.** If you can't use
+OIDC yet, `rbac.legacy.serviceAccounts` creates a `ServiceAccount` plus a
+long-lived token `Secret` (both named `<release>-<name>`) for each entry and
+binds it like an account (same `roles`/`clusterRoles` shape). Static service
+account tokens never expire and are a security risk. The install notes
+(`helm -n flux-system get notes base-cluster`) contain a `generateLegacyKubeconfig`
+helper to build a kubeconfig from the token.
+
+See the [migration notes](#migration) for moving existing accounts here.
+
+```yaml
+rbac:
+  legacy:
+    serviceAccounts:
+      ci-bot:
+        clusterRoles:
+          - view
+```
+
 ### Miscellaneous
 
 - You can create [`HelmRepositoy`s](#global); `.global.helmRepositories.<name>.url=<url>`
@@ -283,7 +315,7 @@ flags on your apiserver.
 
 ## Source Code
 
-* <https://github.com/teutonet/teutonet-helm-charts/tree/base-cluster-v13.1.0/charts/base-cluster>
+* <https://github.com/teutonet/teutonet-helm-charts/tree/base-cluster-v13.2.0/charts/base-cluster>
 * <https://github.com/teutonet/teutonet-helm-charts/tree/main/charts/base-cluster>
 
 ## Requirements
@@ -532,6 +564,15 @@ ingress:
   builds a kubeconfig that authenticates via `kubectl oidc-login` instead of a
   long-lived `Secret` token, and needs your OIDC issuer url as an additional
   argument.
+
+  If you can't migrate to OIDC yet, move every `rbac.accounts` entry without an `@`
+  unchanged to the deprecated `rbac.legacy.serviceAccounts` (see
+  [Legacy: ServiceAccounts](#legacy-serviceaccounts)). It renders the same
+  `ServiceAccount`s, `Secret`s and bindings as before this change, so existing tokens
+  keep working. Entries left in `rbac.accounts` are bound as OIDC users instead. If
+  you already upgraded to a release that removed the `ServiceAccount`s, they and their
+  tokens were deleted by that upgrade, so they come back with new tokens that need to
+  be handed out again.
 
 - This release disables grafana by default. To keep using it set
   `monitoring.grafana.enabled` to `true`. Grafana's `Secret`, `ListenerSet` and
@@ -4303,19 +4344,21 @@ must respect the following conditions
 | **Type**                  | `combining`                                                    |
 | **Additional properties** | ![Not allowed](https://img.shields.io/badge/Not%20allowed-red) |
 
-| Property                                                                 | Pattern | Type   | Deprecated | Definition                                                                | Title/Description                                                                                                                             |
-| ------------------------------------------------------------------------ | ------- | ------ | ---------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| + [url](#flux_gitRepositories_additionalProperties_url )                 | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [username](#flux_gitRepositories_additionalProperties_username )       | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [password](#flux_gitRepositories_additionalProperties_password )       | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [branch](#flux_gitRepositories_additionalProperties_branch )           | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [commit](#flux_gitRepositories_additionalProperties_commit )           | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [semver](#flux_gitRepositories_additionalProperties_semver )           | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [tag](#flux_gitRepositories_additionalProperties_tag )                 | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [path](#flux_gitRepositories_additionalProperties_path )               | No      | string | No         | -                                                                         | -                                                                                                                                             |
-| - [gitInterval](#flux_gitRepositories_additionalProperties_gitInterval ) | No      | string | No         | -                                                                         | The interval in which to sync the repository                                                                                                  |
-| - [condition](#flux_gitRepositories_additionalProperties_condition )     | No      | string | No         | Same as [condition](#global_certificates_additionalProperties_condition ) | A condition with which to decide to include the resource. This will be templated. Must return the literal \`true\`, truthy values don't work. |
-| - [decryption](#flux_gitRepositories_additionalProperties_decryption )   | No      | object | No         | -                                                                         | -                                                                                                                                             |
+| Property                                                                 | Pattern | Type    | Deprecated | Definition                                                                | Title/Description                                                                                                                             |
+| ------------------------------------------------------------------------ | ------- | ------- | ---------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| + [url](#flux_gitRepositories_additionalProperties_url )                 | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [username](#flux_gitRepositories_additionalProperties_username )       | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [password](#flux_gitRepositories_additionalProperties_password )       | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [branch](#flux_gitRepositories_additionalProperties_branch )           | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [commit](#flux_gitRepositories_additionalProperties_commit )           | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [semver](#flux_gitRepositories_additionalProperties_semver )           | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [tag](#flux_gitRepositories_additionalProperties_tag )                 | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [path](#flux_gitRepositories_additionalProperties_path )               | No      | string  | No         | -                                                                         | -                                                                                                                                             |
+| - [wait](#flux_gitRepositories_additionalProperties_wait )               | No      | boolean | No         | -                                                                         | Whether the Kustomization waits for all applied resources to become ready (e.g. CRDs to be established)                                       |
+| - [timeout](#flux_gitRepositories_additionalProperties_timeout )         | No      | string  | No         | -                                                                         | The timeout for the Kustomization's apply and health checks                                                                                   |
+| - [gitInterval](#flux_gitRepositories_additionalProperties_gitInterval ) | No      | string  | No         | -                                                                         | The interval in which to sync the repository                                                                                                  |
+| - [condition](#flux_gitRepositories_additionalProperties_condition )     | No      | string  | No         | Same as [condition](#global_certificates_additionalProperties_condition ) | A condition with which to decide to include the resource. This will be templated. Must return the literal \`true\`, truthy values don't work. |
+| - [decryption](#flux_gitRepositories_additionalProperties_decryption )   | No      | object  | No         | -                                                                         | -                                                                                                                                             |
 
 | All of(Requirement)                                           |
 | ------------------------------------------------------------- |
@@ -4632,7 +4675,27 @@ must respect the following conditions
 | -------- | -------- |
 | **Type** | `string` |
 
-##### <a name="flux_gitRepositories_additionalProperties_gitInterval"></a>9.1.1.11. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > gitInterval`
+##### <a name="flux_gitRepositories_additionalProperties_wait"></a>9.1.1.11. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > wait`
+
+|          |           |
+| -------- | --------- |
+| **Type** | `boolean` |
+
+**Description:** Whether the Kustomization waits for all applied resources to become ready (e.g. CRDs to be established)
+
+##### <a name="flux_gitRepositories_additionalProperties_timeout"></a>9.1.1.12. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > timeout`
+
+|          |          |
+| -------- | -------- |
+| **Type** | `string` |
+
+**Description:** The timeout for the Kustomization's apply and health checks
+
+| Restrictions                      |                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Must match regular expression** | ```^([0-9]+(\.[0-9]+)?(ms\|s\|m\|h))+$``` [Test](https://regex101.com/?regex=%5E%28%5B0-9%5D%2B%28%5C.%5B0-9%5D%2B%29%3F%28ms%7Cs%7Cm%7Ch%29%29%2B%24) |
+
+##### <a name="flux_gitRepositories_additionalProperties_gitInterval"></a>9.1.1.13. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > gitInterval`
 
 |             |          |
 | ----------- | -------- |
@@ -4645,7 +4708,7 @@ must respect the following conditions
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **Must match regular expression** | ```[0-9]+(ms\|s\|m\|h\|d\|w\|y)``` [Test](https://regex101.com/?regex=%5B0-9%5D%2B%28ms%7Cs%7Cm%7Ch%7Cd%7Cw%7Cy%29) |
 
-##### <a name="flux_gitRepositories_additionalProperties_condition"></a>9.1.1.12. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > condition`
+##### <a name="flux_gitRepositories_additionalProperties_condition"></a>9.1.1.14. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > condition`
 
 |                        |                                                                  |
 | ---------------------- | ---------------------------------------------------------------- |
@@ -4654,7 +4717,7 @@ must respect the following conditions
 
 **Description:** A condition with which to decide to include the resource. This will be templated. Must return the literal `true`, truthy values don't work.
 
-##### <a name="flux_gitRepositories_additionalProperties_decryption"></a>9.1.1.13. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > decryption`
+##### <a name="flux_gitRepositories_additionalProperties_decryption"></a>9.1.1.15. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > flux > gitRepositories > additionalProperties > decryption`
 
 |                           |                                                                |
 | ------------------------- | -------------------------------------------------------------- |
@@ -4665,7 +4728,7 @@ must respect the following conditions
 | ----------------------------------------------------------------------------- | ------- | ---------------- | ---------- | ---------- | ----------------- |
 | + [provider](#flux_gitRepositories_additionalProperties_decryption_provider ) | No      | enum (of string) | No         | -          | -                 |
 
-###### <a name="flux_gitRepositories_additionalProperties_decryption_provider"></a>9.1.1.13.1. ![Required](https://img.shields.io/badge/Required-blue) Property `base cluster configuration > flux > gitRepositories > additionalProperties > decryption > provider`
+###### <a name="flux_gitRepositories_additionalProperties_decryption_provider"></a>9.1.1.15.1. ![Required](https://img.shields.io/badge/Required-blue) Property `base cluster configuration > flux > gitRepositories > additionalProperties > decryption > provider`
 
 |          |                    |
 | -------- | ------------------ |
@@ -5015,11 +5078,12 @@ Must be one of:
 | **Type**                  | `object`                                                       |
 | **Additional properties** | ![Not allowed](https://img.shields.io/badge/Not%20allowed-red) |
 
-| Property                      | Pattern | Type   | Deprecated | Definition | Title/Description                                                                           |
-| ----------------------------- | ------- | ------ | ---------- | ---------- | ------------------------------------------------------------------------------------------- |
-| - [roles](#rbac_roles )       | No      | object | No         | -          | A map of a ClusterRole name to it's rules                                                   |
-| - [accounts](#rbac_accounts ) | No      | object | No         | -          | A map of an account (a user's email, or another OIDC identity name) to it's (Cluster-)Roles |
-| - [groups](#rbac_groups )     | No      | object | No         | -          | A map of an OIDC group name to it's (Cluster-)Roles                                         |
+| Property                      | Pattern | Type   | Deprecated | Definition | Title/Description                                                                            |
+| ----------------------------- | ------- | ------ | ---------- | ---------- | -------------------------------------------------------------------------------------------- |
+| - [roles](#rbac_roles )       | No      | object | No         | -          | A map of a ClusterRole name to it's rules                                                    |
+| - [accounts](#rbac_accounts ) | No      | object | No         | -          | A map of an account (a user's email, or another OIDC identity name) to it's (Cluster-)Roles  |
+| - [groups](#rbac_groups )     | No      | object | No         | -          | A map of an OIDC group name to it's (Cluster-)Roles                                          |
+| - [legacy](#rbac_legacy )     | No      | object | No         | -          | Deprecated, insecure ways of authenticating. Only use these until you have migrated to OIDC. |
 
 ### <a name="rbac_roles"></a>13.1. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > rbac > roles`
 
@@ -5301,6 +5365,40 @@ Must be one of:
 | - [](#rbac_groups_additionalProperties ) | No      | object | No         | Same as [rbac_accounts_additionalProperties](#rbac_accounts_additionalProperties ) | -                 |
 
 #### <a name="rbac_groups_additionalProperties"></a>13.3.1. Property `base cluster configuration > rbac > groups > rbacSubjectRoles`
+
+|                           |                                                                           |
+| ------------------------- | ------------------------------------------------------------------------- |
+| **Type**                  | `object`                                                                  |
+| **Additional properties** | ![Not allowed](https://img.shields.io/badge/Not%20allowed-red)            |
+| **Same definition as**    | [rbac_accounts_additionalProperties](#rbac_accounts_additionalProperties) |
+
+### <a name="rbac_legacy"></a>13.4. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > rbac > legacy`
+
+|                           |                                                                |
+| ------------------------- | -------------------------------------------------------------- |
+| **Type**                  | `object`                                                       |
+| **Additional properties** | ![Not allowed](https://img.shields.io/badge/Not%20allowed-red) |
+
+**Description:** Deprecated, insecure ways of authenticating. Only use these until you have migrated to OIDC.
+
+| Property                                           | Pattern | Type   | Deprecated | Definition | Title/Description                                                                                                                                                                                                              |
+| -------------------------------------------------- | ------- | ------ | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| - [serviceAccounts](#rbac_legacy_serviceAccounts ) | No      | object | No         | -          | DEPRECATED: A map of a ServiceAccount name to it's (Cluster-)Roles. Creates a ServiceAccount with a long-lived token Secret, static tokens are a security risk, migrate to \`rbac.accounts\` / \`rbac.groups\` (OIDC) instead. |
+
+#### <a name="rbac_legacy_serviceAccounts"></a>13.4.1. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `base cluster configuration > rbac > legacy > serviceAccounts`
+
+|                           |                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Type**                  | `object`                                                                                                                 |
+| **Additional properties** | [![Should-conform](https://img.shields.io/badge/Should-conform-blue)](#rbac_legacy_serviceAccounts_additionalProperties) |
+
+**Description:** DEPRECATED: A map of a ServiceAccount name to it's (Cluster-)Roles. Creates a ServiceAccount with a long-lived token Secret, static tokens are a security risk, migrate to `rbac.accounts` / `rbac.groups` (OIDC) instead.
+
+| Property                                                 | Pattern | Type   | Deprecated | Definition                                                                         | Title/Description |
+| -------------------------------------------------------- | ------- | ------ | ---------- | ---------------------------------------------------------------------------------- | ----------------- |
+| - [](#rbac_legacy_serviceAccounts_additionalProperties ) | No      | object | No         | Same as [rbac_accounts_additionalProperties](#rbac_accounts_additionalProperties ) | -                 |
+
+##### <a name="rbac_legacy_serviceAccounts_additionalProperties"></a>13.4.1.1. Property `base cluster configuration > rbac > legacy > serviceAccounts > rbacSubjectRoles`
 
 |                           |                                                                           |
 | ------------------------- | ------------------------------------------------------------------------- |
@@ -5703,4 +5801,3 @@ Must be one of:
 **Description:** Values for sub-chart
 
 ----------------------------------------------------------------------------------------------------------------------------
-
