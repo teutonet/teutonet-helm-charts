@@ -25,6 +25,7 @@ jobs:
     permissions:
       pull-requests: write
     needs: getChangedCharts
+    if: ${{ needs.getChangedCharts.outputs.count != '0' }}
     steps:
       - env:
           GITHUB_TOKEN: ${{ secrets.ACTIONS_BOT_TOKEN }}
