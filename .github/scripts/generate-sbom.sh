@@ -181,7 +181,7 @@ function generateChartSbom() {
   yq -r '.annotations["artifacthub.io/images"] // []' "$chart/Chart.yaml" |
     yq -r '.[] | .image' |
     sort -u |
-    parallel $([[ -v GITHUB_JOB ]] || printf -- --bar) --retries 10 -P 0 -k generateImageSbom {} "$tmpDir/image-{#}.spdx.json"
+    parallel $([[ -v GITHUB_JOB ]] || printf -- --bar) -P 0 -k retryUnlessDenied generateImageSbom {} "$tmpDir/image-{#}.spdx.json"
 
   local imageFiles=()
   while IFS= read -r imageFile; do
