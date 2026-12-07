@@ -4,6 +4,19 @@ templates:
 release:
   name: oci-registry
 tests:
+  - it: listens on the unprivileged port 8080
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LISTEN
+            value: 0.0.0.0:8080
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: http
+            containerPort: 8080
+
   - it: defaults to filesystem storage mode with a writable /data volume
     asserts:
       - equal:
@@ -212,7 +225,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.template.spec.containers[0].env
-          count: 5
+          count: 6
 
   - it: fails loudly on a cpu quantity it can't parse instead of silently emitting 0
     set:

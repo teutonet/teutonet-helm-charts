@@ -93,14 +93,14 @@
               "type": "string",
               "description": "The host of the registry",
               "examples": [
-                "docker.io"
+                "ghcr.io"
               ]
             },
             "repository": {
               "type": "string",
               "description": "The image path in the registry",
               "examples": [
-                "mcronce/oci-registry"
+                "teutonet/oci-registry"
               ]
             },
             "tag": {
