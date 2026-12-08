@@ -236,6 +236,7 @@ admission-control-config.yaml
   {{- $args = set $args "admission-control-config-file" (include "t8s-cluster.clusterClass.apiServer.admissionControlConfigPath" (dict)) -}}
   {{- $args = set $args "enable-admission-plugins" (include "t8s-cluster.clusterClass.apiServer.admissionPlugins" (dict "context" .context) | fromYamlArray | join ",") -}}
   {{- $args = set $args "event-ttl" "4h" -}}
+  {{- $args = set $args "kubelet-certificate-authority" "/etc/kubernetes/pki/ca.crt" -}}
   {{- $args = set $args "tls-cipher-suites" (include "t8s-cluster.clusterClass.tlsCipherSuites" (dict) | fromYamlArray | join ",") -}}
   {{- $runtimeConfigFlags := list -}}
   {{- range $api, $enabled := include "t8s-cluster.clusterClass.apiServer.runtimeConfig" (dict "context" .context) | fromYaml -}}
