@@ -1,7 +1,6 @@
 {{- /*
 Evaluated by the `static` chart inside the workload cluster (via tpl), not by t8s-cluster, so `lookup` sees the workload cluster.
-Everything is a post-install/post-upgrade Helm hook that is deleted again once all hooks succeeded, so nothing stays behind.
-Renders nothing if there is no kube-proxy DaemonSet (anymore).
+Everything is a post-install/post-upgrade Helm hook that is deleted again once all hooks succeeded.
 Helm only waits for Jobs, so the per-node work is one Job per node instead of a DaemonSet.
 Leaves the cluster like one that skipped the kube-proxy addon at init: everything kubeadm installs for kube-proxy is deleted
 and the kubeadm-config ConfigMap says `proxy.disabled`, so no kubeadm run brings it back.
@@ -14,16 +13,14 @@ that is NotReady) is retried by the HelmRelease and renders everything again, no
   weight  10  delete everything kube-proxy related, set proxy.disabled
 */ -}}
 {{- $kubeProxy := lookup "apps/v1" "DaemonSet" "kube-system" "kube-proxy" -}}
-{{- if $kubeProxy }}
-{{- $kubeProxyImage := (index $kubeProxy.spec.template.spec.containers 0).image }}
-{{- /* rendered here from the current ClusterConfiguration, as the kubectl image has no shell to edit it */ -}}
-{{- $disableProxyPatch := "" }}
-{{- with (lookup "v1" "ConfigMap" "kube-system" "kubeadm-config") }}
-  {{- $clusterConfiguration := get .data "ClusterConfiguration" | fromYaml }}
-  {{- if not (dig "proxy" "disabled" false $clusterConfiguration) }}
-    {{- $disableProxyPatch = dict "data" (dict "ClusterConfiguration" (set $clusterConfiguration "proxy" (dict "disabled" true) | toYaml)) | toJson }}
-  {{- end }}
-{{- end }}
+{{- $leftover := or
+      (lookup "v1" "ServiceAccount" "kube-system" "kube-proxy-removal")
+      (lookup "rbac.authorization.k8s.io/v1" "Role" "kube-system" "kube-proxy-removal")
+      (lookup "rbac.authorization.k8s.io/v1" "RoleBinding" "kube-system" "kube-proxy-removal")
+      (lookup "rbac.authorization.k8s.io/v1" "ClusterRole" "" "kube-proxy-removal")
+      (lookup "rbac.authorization.k8s.io/v1" "ClusterRoleBinding" "" "kube-proxy-removal")
+-}}
+{{- if or $kubeProxy $leftover }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -145,6 +142,17 @@ subjects:
   - kind: ServiceAccount
     name: kube-proxy-removal
     namespace: kube-system
+{{- end }}
+{{- if $kubeProxy }}
+{{- $kubeProxyImage := (index $kubeProxy.spec.template.spec.containers 0).image }}
+{{- /* rendered here from the current ClusterConfiguration, as the kubectl image has no shell to edit it */ -}}
+{{- $disableProxyPatch := "" }}
+{{- with (lookup "v1" "ConfigMap" "kube-system" "kubeadm-config") }}
+  {{- $clusterConfiguration := get .data "ClusterConfiguration" | fromYaml }}
+  {{- if not (dig "proxy" "disabled" false $clusterConfiguration) }}
+    {{- $disableProxyPatch = dict "data" (dict "ClusterConfiguration" (set $clusterConfiguration "proxy" (dict "disabled" true) | toYaml)) | toJson }}
+  {{- end }}
+{{- end }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -157,6 +165,7 @@ metadata:
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
   backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
   template:
     spec:
       restartPolicy: OnFailure
@@ -188,6 +197,7 @@ metadata:
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
   backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
   template:
     spec:
       restartPolicy: OnFailure
@@ -232,6 +242,7 @@ metadata:
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
   backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
   template:
     spec:
       restartPolicy: OnFailure
