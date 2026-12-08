@@ -1,5 +1,52 @@
 # Changelog
 
+## [9.16.0](https://github.com/teutonet/teutonet-helm-charts/compare/t8s-cluster-v9.15.0...t8s-cluster-v9.16.0) (2026-12-08)
+
+
+### Features
+
+* **t8s-cluster:** enable BBR in the Cilium bandwidth manager for hosted control planes ([#2601](https://github.com/teutonet/teutonet-helm-charts/issues/2601)) ([9795f6c](https://github.com/teutonet/teutonet-helm-charts/commit/9795f6ce33f989a140f3ef6192c6a84262bf2b9e))
+* **t8s-cluster:** enable kubelet serving cert bootstrap ([#2614](https://github.com/teutonet/teutonet-helm-charts/issues/2614)) ([fe80fe5](https://github.com/teutonet/teutonet-helm-charts/commit/fe80fe515882c060ce319fa92eda027d7d9ce205))
+
+
+### Bug Fixes
+
+* **t8s-cluster:** clean up leftovers of the kube-proxy removal ([#2675](https://github.com/teutonet/teutonet-helm-charts/issues/2675)) ([000dc2e](https://github.com/teutonet/teutonet-helm-charts/commit/000dc2eaecf9b09c53b720993dc938fa14f84709))
+* **t8s-cluster:** disable unused csi snapshotter sidecar ([#2611](https://github.com/teutonet/teutonet-helm-charts/issues/2611)) ([ed3943e](https://github.com/teutonet/teutonet-helm-charts/commit/ed3943e22f2b5be40ce64ffd1104c68eb2c12905))
+* **t8s-cluster:** lower standard worker rollout maxSurge to 50% ([#2602](https://github.com/teutonet/teutonet-helm-charts/issues/2602)) ([13dff33](https://github.com/teutonet/teutonet-helm-charts/commit/13dff33df780a2628cb9404af112a1860b997999))
+* **t8s-cluster:** replace kube-proxy with cilium on kubeadm control planes ([#2572](https://github.com/teutonet/teutonet-helm-charts/issues/2572)) ([2a4b45e](https://github.com/teutonet/teutonet-helm-charts/commit/2a4b45e92b7c557aefd6f4830b556be3b668e391))
+* **t8s-cluster:** resolve CCM DNS via node resolver and log termination reason ([#2574](https://github.com/teutonet/teutonet-helm-charts/issues/2574)) ([9ec8b11](https://github.com/teutonet/teutonet-helm-charts/commit/9ec8b11ab5784f3976db7bfbdaad07881e1b35f0))
+
+
+### Miscellaneous Chores
+
+* **t8s-cluster/dependencies:** update cilium docker tag to v1.20.4 ([#2545](https://github.com/teutonet/teutonet-helm-charts/issues/2545)) ([a9024c1](https://github.com/teutonet/teutonet-helm-charts/commit/a9024c1cd96a06d3dc7c02e0c6bc8fdf7caf58a9))
+* **t8s-cluster/dependencies:** update cilium docker tag to v1.20.5 ([#2622](https://github.com/teutonet/teutonet-helm-charts/issues/2622)) ([3ac4c14](https://github.com/teutonet/teutonet-helm-charts/commit/3ac4c1414259ec408074ab13ee7953590f612f3b))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.38.4 ([#2528](https://github.com/teutonet/teutonet-helm-charts/issues/2528)) ([ed12c8e](https://github.com/teutonet/teutonet-helm-charts/commit/ed12c8ea3fec2064913059d68410e4cf1a9c8900))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.38.5 ([#2538](https://github.com/teutonet/teutonet-helm-charts/issues/2538)) ([1af00c5](https://github.com/teutonet/teutonet-helm-charts/commit/1af00c547ba08f27f98c61bf37da561d727eee81))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.38.6 ([#2556](https://github.com/teutonet/teutonet-helm-charts/issues/2556)) ([d01b173](https://github.com/teutonet/teutonet-helm-charts/commit/d01b1737759d75c8472b619f1d58a3ce9dba995a))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.39.0 ([#2563](https://github.com/teutonet/teutonet-helm-charts/issues/2563)) ([d6dd282](https://github.com/teutonet/teutonet-helm-charts/commit/d6dd28276a2e1f99ccc1c5aca666d6dd25701479))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.39.2 ([#2570](https://github.com/teutonet/teutonet-helm-charts/issues/2570)) ([80d9cbb](https://github.com/teutonet/teutonet-helm-charts/commit/80d9cbbf69c8802810c9b358feaccaa855a2967c))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.39.4 ([#2582](https://github.com/teutonet/teutonet-helm-charts/issues/2582)) ([4efa0c6](https://github.com/teutonet/teutonet-helm-charts/commit/4efa0c6c40f71f162449102364bccd71be0436ff))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.39.7 ([#2599](https://github.com/teutonet/teutonet-helm-charts/issues/2599)) ([d74ac67](https://github.com/teutonet/teutonet-helm-charts/commit/d74ac67ab9347ed0b5f2cfbdee39f6cdb4eef6d5))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.41.1 ([#2623](https://github.com/teutonet/teutonet-helm-charts/issues/2623)) ([076353c](https://github.com/teutonet/teutonet-helm-charts/commit/076353cae75e47029f644855ccb3600859fafe8a))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.41.2 ([#2627](https://github.com/teutonet/teutonet-helm-charts/issues/2627)) ([24ee485](https://github.com/teutonet/teutonet-helm-charts/commit/24ee48552528d4f2aef42b980fe8aff1eb02145e))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.42.3 ([#2637](https://github.com/teutonet/teutonet-helm-charts/issues/2637)) ([9c4430f](https://github.com/teutonet/teutonet-helm-charts/commit/9c4430fa4baeb642565c24f20b72d0c605c5206b))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.42.4 ([#2647](https://github.com/teutonet/teutonet-helm-charts/issues/2647)) ([a29e140](https://github.com/teutonet/teutonet-helm-charts/commit/a29e1408b84fa1e2c5ba2c2203e1f4c71683ba21))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.42.7 ([#2659](https://github.com/teutonet/teutonet-helm-charts/issues/2659)) ([b40b0a0](https://github.com/teutonet/teutonet-helm-charts/commit/b40b0a05dc3eb597959adcea049ff7e173a94da2))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.43.2 ([#2662](https://github.com/teutonet/teutonet-helm-charts/issues/2662)) ([9abf900](https://github.com/teutonet/teutonet-helm-charts/commit/9abf90061bc5c294929bb2f2f1c121f034d3d4b8))
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.43.3 ([#2667](https://github.com/teutonet/teutonet-helm-charts/issues/2667)) ([f381694](https://github.com/teutonet/teutonet-helm-charts/commit/f381694c852acd4a61921eca5dc8427acbbb5858))
+* **t8s-cluster/dependencies:** update docker.io/busybox:1.38.0 docker digest to a46257e ([#2566](https://github.com/teutonet/teutonet-helm-charts/issues/2566)) ([9f511b7](https://github.com/teutonet/teutonet-helm-charts/commit/9f511b7baccf50895b251185505dd6464cfa6321))
+* **t8s-cluster/dependencies:** update helm release cluster-autoscaler to v9.60.0 ([#2593](https://github.com/teutonet/teutonet-helm-charts/issues/2593)) ([b0dafe5](https://github.com/teutonet/teutonet-helm-charts/commit/b0dafe5a17da3cfc8b2f049745969077bc8c5c20))
+* **t8s-cluster/dependencies:** update helm release cluster-autoscaler to v9.60.1 ([#2650](https://github.com/teutonet/teutonet-helm-charts/issues/2650)) ([3b3490b](https://github.com/teutonet/teutonet-helm-charts/commit/3b3490b39bfb5f41719c097f0e914950147783c2))
+* **t8s-cluster/dependencies:** update helm release cluster-autoscaler to v9.61.0 ([#2663](https://github.com/teutonet/teutonet-helm-charts/issues/2663)) ([b499a5d](https://github.com/teutonet/teutonet-helm-charts/commit/b499a5db4bf763c4d7cb08345cae5c670b7db6fb))
+* **t8s-cluster/dependencies:** update helm release openstack-cinder-csi to v2.37.0 ([#2458](https://github.com/teutonet/teutonet-helm-charts/issues/2458)) ([4f6e74c](https://github.com/teutonet/teutonet-helm-charts/commit/4f6e74c111fd6efe8097f5bdbc2f8607e91a987f))
+* **t8s-cluster/dependencies:** update helm release openstack-cloud-controller-manager to v2.37.0 ([#2459](https://github.com/teutonet/teutonet-helm-charts/issues/2459)) ([62358f5](https://github.com/teutonet/teutonet-helm-charts/commit/62358f5a623037ba81e81f0d5b9c4f920bfb660a))
+* **t8s-cluster/dependencies:** update registry.k8s.io/etcd docker tag to v3.7.3 ([#2540](https://github.com/teutonet/teutonet-helm-charts/issues/2540)) ([7eabaea](https://github.com/teutonet/teutonet-helm-charts/commit/7eabaeab66e10d618606335dfcf6dd1a07357655))
+* **t8s-cluster/dependencies:** update registry.k8s.io/etcd docker tag to v3.7.4 ([#2629](https://github.com/teutonet/teutonet-helm-charts/issues/2629)) ([d8875b6](https://github.com/teutonet/teutonet-helm-charts/commit/d8875b6c3bccc6eba005ced5029bae8ecc32f3fa))
+* **t8s-cluster/dependencies:** update registry.k8s.io/kubectl docker tag to v1.37.2 ([#2562](https://github.com/teutonet/teutonet-helm-charts/issues/2562)) ([e93174e](https://github.com/teutonet/teutonet-helm-charts/commit/e93174e59777884d13641dc728d46bc170ab19c6))
+* **t8s-cluster/dependencies:** update registry.k8s.io/kubectl docker tag to v1.37.3 ([#2651](https://github.com/teutonet/teutonet-helm-charts/issues/2651)) ([e746cdd](https://github.com/teutonet/teutonet-helm-charts/commit/e746cdd8c6d066a7e23b40b76b46b5815e355808))
+
 ## [9.15.0](https://github.com/teutonet/teutonet-helm-charts/compare/t8s-cluster-v9.14.0...t8s-cluster-v9.15.0) (2026-10-21)
 
 
