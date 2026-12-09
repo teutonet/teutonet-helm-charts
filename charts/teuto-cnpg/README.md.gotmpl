@@ -48,4 +48,20 @@ values:
 accessKeyId and accessSecretKey are set to `ACCESS_KEY_ID` and `accessSecretKeyEY` by default
 but can be overwritten with .values.backup.s3.accessKeyId or .values.backup.s3.accessSecretKey.
 
+### Unencrypted (barman-cloud) -> encrypted (pgBackRest) backups
+
+Setting `.values.backup.encrypted: true` switches the backups from the barman-cloud
+plugin to the pgBackRest plugin, which encrypts them with the passphrase stored under
+the `ENCRYPTION_PASS` key (overridable with `.values.backup.s3.secret.encryptionPass`)
+in the backup secret. The existing barman backups are neither migrated nor encrypted.
+
+- `.values.backup.s3.path` has to be of the form `s3://<bucket>/<path>`, the bucket
+  must already exist (pgBackRest won't create it) and the path must be empty, so
+  choose a different path than the barman backups use
+- add `ENCRYPTION_PASS` to the backup secret, **keep this passphrase safe, without it
+  the backups can't be restored**
+- set `.values.backup.encrypted: true`
+- `.values.backup.retentionPolicy` is translated into days of full backups to keep
+- once the first pgBackRest backup succeeded, the old barman backups can be deleted
+
 {{ .Files.Get "values.md"  }}

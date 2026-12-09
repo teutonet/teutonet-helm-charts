@@ -1,0 +1,12 @@
+{{- if (.Values.backup).encrypted }}
+  {{- if not .Values.backup.s3.path }}
+    {{- fail "backup.s3.path must be set when encryption is activated" -}}
+  {{- end }}
+  {{- $destination := urlParse .Values.backup.s3.path -}}
+  {{- if ne $destination.scheme "s3" }}
+    {{- fail "backup.s3.path must be of the form s3://<bucket>/<path> when encryption is activated" -}}
+  {{- end }}
+  {{- if not $destination.host }}
+    {{- fail "backup.s3.path must contain a bucket name (s3://<bucket>/<path>) when encryption is activated" -}}
+  {{- end }}
+{{- end }}

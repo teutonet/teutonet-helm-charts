@@ -1,4 +1,4 @@
-{{- if .Values.backup }}
+{{- if and .Values.backup (not .Values.backup.encrypted) }}
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:

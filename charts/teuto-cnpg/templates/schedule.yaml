@@ -10,7 +10,7 @@ spec:
   backupOwnerReference: none
   method: plugin
   pluginConfiguration:
-    name: barman-cloud.cloudnative-pg.io
+    name: {{ .Values.backup.encrypted | default false | ternary "pgbackrest.dalibo.com" "barman-cloud.cloudnative-pg.io" }}
   cluster:
     name: {{ printf "%s" .Release.Name }}
 {{- end -}}
