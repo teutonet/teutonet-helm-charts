@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.2.1](https://github.com/teutonet/teutonet-helm-charts/compare/base-cluster-v13.2.0...base-cluster-v13.2.1) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* **base-cluster/dependencies:** update dependency 15758 to v48 ([#2679](https://github.com/teutonet/teutonet-helm-charts/issues/2679)) ([f87ef9b](https://github.com/teutonet/teutonet-helm-charts/commit/f87ef9bb7a115c8317ccaf8a15c974feb148b444))
+* **base-cluster/dependencies:** update helm release trivy-operator to v0.39.0 ([#2672](https://github.com/teutonet/teutonet-helm-charts/issues/2672)) ([9122b42](https://github.com/teutonet/teutonet-helm-charts/commit/9122b42cde2d5da28b43adac57d62b733f281c0a))
+
 ## [13.2.0](https://github.com/teutonet/teutonet-helm-charts/compare/base-cluster-v13.1.0...base-cluster-v13.2.0) (2026-12-07)
 
 

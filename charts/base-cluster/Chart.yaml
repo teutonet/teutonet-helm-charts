@@ -4,10 +4,10 @@ dependencies:
     repository: oci://ghcr.io/teutonet/teutonet-helm-charts
     version: 2.2.0
 description: >-
-  A common base for every kubernetes cluster. This chart bootstraps a cluster with
-  the shared components every teuto.net cluster needs. It is managed via Flux and
-  intended to be installed once, after which Flux takes over further reconciliation
-  of the chart itself.
+  A common base for every kubernetes cluster. This chart bootstraps a cluster
+  with the shared components every teuto.net cluster needs. It is managed via
+  Flux and intended to be installed once, after which Flux takes over further
+  reconciliation of the chart itself.
 home: https://teuto.net
 icon: https://teuto.net/favicon.ico
 kubeVersion: '>=1.27.0-0'
@@ -23,7 +23,7 @@ sources:
   - https://github.com/teutonet/teutonet-helm-charts/tree/base-cluster-v13.2.0/charts/base-cluster
   - https://github.com/teutonet/teutonet-helm-charts/tree/main/charts/base-cluster
 type: application
-version: 13.2.0
+version: 13.2.1
 annotations:
   artifacthub.io/images: |-
     - image: docker.io/curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93                                #  default/Job/dead-mans-switch-registration.yaml
