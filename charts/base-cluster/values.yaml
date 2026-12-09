@@ -202,7 +202,7 @@ global:
     trivy:
       url: https://aquasecurity.github.io/helm-charts
       charts:
-        trivy-operator: 0.38.1
+        trivy-operator: 0.39.0
       condition: "{{ .Values.monitoring.securityScanning.enabled }}"
     emberstack:
       url: https://emberstack.github.io/helm-charts
