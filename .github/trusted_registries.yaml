@@ -30,8 +30,6 @@ docker.io:
   valkey:
     valkey: ALL_TAGS
   velero: ALL_IMAGES
-  vladgh:
-    gpg: ALL_TAGS
 ghcr.io:
   aquasecurity: ALL_IMAGES
   jimmidyson:
