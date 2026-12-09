@@ -63,6 +63,9 @@ tests:
       - equal:
           path: spec.resources[0].spec.upgrade.timeout
           value: 300s
+      - equal:
+          path: spec.resources[0].spec.upgrade.remediation.retries
+          value: -1
 
   - it: leaves the lookups to the workload cluster, runs as hooks and fills in the kubectl image
     set:
