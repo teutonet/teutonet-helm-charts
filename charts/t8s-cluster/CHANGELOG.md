@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.16.1](https://github.com/teutonet/teutonet-helm-charts/compare/t8s-cluster-v9.16.0...t8s-cluster-v9.16.1) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* **t8s-cluster/dependencies:** update docker.io/amazon/aws-cli docker tag to v2.43.5 ([#2680](https://github.com/teutonet/teutonet-helm-charts/issues/2680)) ([76159e3](https://github.com/teutonet/teutonet-helm-charts/commit/76159e3711a1dcb744298bbd402c29b90d4607bc))
+
 ## [9.16.0](https://github.com/teutonet/teutonet-helm-charts/compare/t8s-cluster-v9.15.0...t8s-cluster-v9.16.0) (2026-12-08)
 
 
