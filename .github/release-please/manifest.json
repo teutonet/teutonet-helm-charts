@@ -3,7 +3,7 @@
   "charts/chirpstack": "0.1.0",
   "charts/t8s-cluster": "9.16.0",
   "charts/stellio-context-broker": "0.1.0",
-  "charts/common": "2.2.0",
+  "charts/common": "2.2.1",
   "charts/oci-registry": "1.0.0",
   "charts/teuto-portal-k8s-worker": "3.5.0",
   "charts/ckan": "1.4.0",
