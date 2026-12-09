@@ -1,12 +1,12 @@
 <!-- vim: set ft=markdown: --># teuto-cnpg
 
-![Version: 3.1.0](https://img.shields.io/badge/Version-3.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 3.2.0](https://img.shields.io/badge/Version-3.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
-A Helm chart to abstract the managing of cnpg-databases from the original resource.
+This chart provides a way to create [Cloudnative-PG Helm chart](https://github.com/cloudnative-pg/charts) resources. It abstracts the configuration to be more streamlined and provides a nicer way to manage users.
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | cwrau | <cwr@teuto.net> |  |
 | marvinWolff | <mw@teuto.net> |  |
@@ -46,6 +46,22 @@ values:
 
 accessKeyId and accessSecretKey are set to `ACCESS_KEY_ID` and `accessSecretKeyEY` by default
 but can be overwritten with .values.backup.s3.accessKeyId or .values.backup.s3.accessSecretKey.
+
+### Unencrypted (barman-cloud) -> encrypted (pgBackRest) backups
+
+Setting `.values.backup.encrypted: true` switches the backups from the barman-cloud
+plugin to the pgBackRest plugin, which encrypts them with the passphrase stored under
+the `ENCRYPTION_PASS` key (overridable with `.values.backup.s3.secret.encryptionPass`)
+in the backup secret. The existing barman backups are neither migrated nor encrypted.
+
+- `.values.backup.s3.path` has to be of the form `s3://<bucket>/<path>`, the bucket
+  must already exist (pgBackRest won't create it) and the path must be empty, so
+  choose a different path than the barman backups use
+- add `ENCRYPTION_PASS` to the backup secret, **keep this passphrase safe, without it
+  the backups can't be restored**
+- set `.values.backup.encrypted: true`
+- `.values.backup.retentionPolicy` is translated into days of full backups to keep
+- once the first pgBackRest backup succeeded, the old barman backups can be deleted
 
 # cnpg-wrapper configuration
 
@@ -366,12 +382,47 @@ Must be one of:
 
 **Description:** See: https://cloudnative-pg.io/documentation/1.16/backup_recovery/
 
-| Property                        | Pattern | Type   | Deprecated | Definition | Title/Description  |
-| ------------------------------- | ------- | ------ | ---------- | ---------- | ------------------ |
-| - [schedule](#backup_schedule ) | No      | string | No         | -          | cron syntax        |
-| + [s3](#backup_s3 )             | No      | object | No         | -          | s3 related options |
+| Property                                      | Pattern | Type    | Deprecated | Definition | Title/Description                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------- | ------- | ------- | ---------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| - [schedule](#backup_schedule )               | No      | string  | No         | -          | cron syntax                                                                                                                                                                                                                                                                                                                                                                                                           |
+| - [retentionPolicy](#backup_retentionPolicy ) | No      | string  | No         | -          | RetentionPolicy is the retention policy to be used for backups and WALs (i.e. '60d'). The retention policy is expressed in the form of \`XXu\` where \`XX\` is a positive integer and \`u\` is in \`[dwm]\` - days, weeks, months. For encrypted backups this is translated to a time based full backup retention in days (a month being 30 days). See: https://cloudnative-pg.io/plugin-barman-cloud/docs/retention/ |
+| - [encrypted](#backup_encrypted )             | No      | boolean | No         | -          | Encrypt backups. Uses the pgBackRest plugin instead of barman-cloud, \`s3.path\` has to be of the form \`s3://<bucket>/<path>\`. Switching an existing cluster requires an empty target bucket/path, see the migration section in the README.                                                                                                                                                                         |
+| + [s3](#backup_s3 )                           | No      | object  | No         | -          | s3 related options                                                                                                                                                                                                                                                                                                                                                                                                    |
 
-### <a name="backup_schedule"></a>8.1. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > schedule`
+### <a name="autogenerated_heading_2"></a>8.1. If (encrypted = true)
+
+|                           |                                                                             |
+| ------------------------- | --------------------------------------------------------------------------- |
+| **Type**                  | `object`                                                                    |
+| **Additional properties** | ![Any type: allowed](https://img.shields.io/badge/Any%20type-allowed-green) |
+
+| Property                 | Pattern | Type   | Deprecated | Definition | Title/Description |
+| ------------------------ | ------- | ------ | ---------- | ---------- | ----------------- |
+| - [s3](#backup_then_s3 ) | No      | object | No         | -          | -                 |
+
+#### <a name="backup_then_s3"></a>8.1.1. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > then > s3`
+
+|                           |                                                                             |
+| ------------------------- | --------------------------------------------------------------------------- |
+| **Type**                  | `object`                                                                    |
+| **Additional properties** | ![Any type: allowed](https://img.shields.io/badge/Any%20type-allowed-green) |
+
+| Property                        | Pattern | Type   | Deprecated | Definition | Title/Description |
+| ------------------------------- | ------- | ------ | ---------- | ---------- | ----------------- |
+| - [path](#backup_then_s3_path ) | No      | object | No         | -          | -                 |
+
+##### <a name="backup_then_s3_path"></a>8.1.1.1. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > then > s3 > path`
+
+|                           |                                                                             |
+| ------------------------- | --------------------------------------------------------------------------- |
+| **Type**                  | `object`                                                                    |
+| **Additional properties** | ![Any type: allowed](https://img.shields.io/badge/Any%20type-allowed-green) |
+
+| Restrictions                      |                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Must match regular expression** | ```^s3://[^/]+(/.*)?$``` [Test](https://regex101.com/?regex=%5Es3%3A%2F%2F%5B%5E%2F%5D%2B%28%2F.%2A%29%3F%24) |
+
+### <a name="backup_schedule"></a>8.2. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > schedule`
 
 |          |          |
 | -------- | -------- |
@@ -385,7 +436,34 @@ Must be one of:
 0 0 0 * * *
 ```
 
-### <a name="backup_s3"></a>8.2. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3`
+### <a name="backup_retentionPolicy"></a>8.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > retentionPolicy`
+
+|          |          |
+| -------- | -------- |
+| **Type** | `string` |
+
+**Description:** RetentionPolicy is the retention policy to be used for backups and WALs (i.e. '60d'). The retention policy is expressed in the form of `XXu` where `XX` is a positive integer and `u` is in `[dwm]` - days, weeks, months. For encrypted backups this is translated to a time based full backup retention in days (a month being 30 days). See: https://cloudnative-pg.io/plugin-barman-cloud/docs/retention/
+
+**Example:**
+
+```yaml
+30d
+```
+
+| Restrictions                      |                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Must match regular expression** | ```^[1-9][0-9]*[dwm]$``` [Test](https://regex101.com/?regex=%5E%5B1-9%5D%5B0-9%5D%2A%5Bdwm%5D%24&testString=%2230d%22) |
+
+### <a name="backup_encrypted"></a>8.4. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > encrypted`
+
+|             |           |
+| ----------- | --------- |
+| **Type**    | `boolean` |
+| **Default** | `false`   |
+
+**Description:** Encrypt backups. Uses the pgBackRest plugin instead of barman-cloud, `s3.path` has to be of the form `s3://<bucket>/<path>`. Switching an existing cluster requires an empty target bucket/path, see the migration section in the README.
+
+### <a name="backup_s3"></a>8.5. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3`
 
 |                           |                                                                |
 | ------------------------- | -------------------------------------------------------------- |
@@ -400,7 +478,7 @@ Must be one of:
 | + [endpointURL](#backup_s3_endpointURL ) | No      | string | No         | -          | url of the api endpoint   |
 | - [secret](#backup_s3_secret )           | No      | object | No         | -          | -                         |
 
-#### <a name="backup_s3_path"></a>8.2.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > path`
+#### <a name="backup_s3_path"></a>8.5.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > path`
 
 |          |          |
 | -------- | -------- |
@@ -408,7 +486,17 @@ Must be one of:
 
 **Description:** s3 path to write files to
 
-#### <a name="backup_s3_endpointURL"></a>8.2.2. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > endpointURL`
+**Examples:**
+
+```yaml
+s3://backup/
+```
+
+```yaml
+s3://backup/my-cluster
+```
+
+#### <a name="backup_s3_endpointURL"></a>8.5.2. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > endpointURL`
 
 |          |          |
 | -------- | -------- |
@@ -416,38 +504,48 @@ Must be one of:
 
 **Description:** url of the api endpoint
 
-#### <a name="backup_s3_secret"></a>8.2.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret`
+#### <a name="backup_s3_secret"></a>8.5.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret`
 
 |                           |                                                                |
 | ------------------------- | -------------------------------------------------------------- |
 | **Type**                  | `object`                                                       |
 | **Additional properties** | ![Not allowed](https://img.shields.io/badge/Not%20allowed-red) |
 
-| Property                                                | Pattern | Type   | Deprecated | Definition | Title/Description |
-| ------------------------------------------------------- | ------- | ------ | ---------- | ---------- | ----------------- |
-| + [name](#backup_s3_secret_name )                       | No      | string | No         | -          | -                 |
-| - [accessKeyId](#backup_s3_secret_accessKeyId )         | No      | string | No         | -          | -                 |
-| - [accessSecretKey](#backup_s3_secret_accessSecretKey ) | No      | string | No         | -          | -                 |
+| Property                                                | Pattern | Type   | Deprecated | Definition | Title/Description                                                                                          |
+| ------------------------------------------------------- | ------- | ------ | ---------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| + [name](#backup_s3_secret_name )                       | No      | string | No         | -          | -                                                                                                          |
+| - [accessKeyId](#backup_s3_secret_accessKeyId )         | No      | string | No         | -          | -                                                                                                          |
+| - [accessSecretKey](#backup_s3_secret_accessSecretKey ) | No      | string | No         | -          | -                                                                                                          |
+| - [encryptionPass](#backup_s3_secret_encryptionPass )   | No      | string | No         | -          | key in the secret containing the passphrase used to encrypt the backups, only used if \`encrypted\` is set |
 
-##### <a name="backup_s3_secret_name"></a>8.2.3.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > secret > name`
+##### <a name="backup_s3_secret_name"></a>8.5.3.1. ![Required](https://img.shields.io/badge/Required-blue) Property `cnpg-wrapper configuration > backup > s3 > secret > name`
 
 |          |          |
 | -------- | -------- |
 | **Type** | `string` |
 
-##### <a name="backup_s3_secret_accessKeyId"></a>8.2.3.2. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessKeyId`
+##### <a name="backup_s3_secret_accessKeyId"></a>8.5.3.2. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessKeyId`
 
 |             |                   |
 | ----------- | ----------------- |
 | **Type**    | `string`          |
 | **Default** | `"ACCESS_KEY_ID"` |
 
-##### <a name="backup_s3_secret_accessSecretKey"></a>8.2.3.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessSecretKey`
+##### <a name="backup_s3_secret_accessSecretKey"></a>8.5.3.3. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > accessSecretKey`
 
 |             |                       |
 | ----------- | --------------------- |
 | **Type**    | `string`              |
 | **Default** | `"ACCESS_SECRET_KEY"` |
+
+##### <a name="backup_s3_secret_encryptionPass"></a>8.5.3.4. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > backup > s3 > secret > encryptionPass`
+
+|             |                     |
+| ----------- | ------------------- |
+| **Type**    | `string`            |
+| **Default** | `"ENCRYPTION_PASS"` |
+
+**Description:** key in the secret containing the passphrase used to encrypt the backups, only used if `encrypted` is set
 
 ## <a name="databaseImage"></a>9. ![Optional](https://img.shields.io/badge/Optional-yellow) Property `cnpg-wrapper configuration > databaseImage`
 
@@ -522,4 +620,3 @@ cloudnative-pg/postgresql
 | **Type** | `string` |
 
 ----------------------------------------------------------------------------------------------------------------------------
-
