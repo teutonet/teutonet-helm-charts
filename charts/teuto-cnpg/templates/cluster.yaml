@@ -20,6 +20,28 @@ spec:
   instances: {{ .Values.instances }}
   logLevel: {{ .Values.logLevel }}
   {{- with .Values.backup }}
+  {{- if and .bootstrapRestore .bootstrapRestore.enabled }}
+  bootstrap:
+    recovery:
+      source: source
+      {{- with .bootstrapRestore.targetTime }}
+      recoveryTarget:
+        targetTime: {{ . | quote }}
+      {{- end }}
+  externalClusters:
+  - name: source
+    plugin:
+      {{- if .encrypted }}
+      name: pgbackrest.dalibo.com
+      parameters:
+        stanzaRef: {{ $.Release.Name }}
+      {{- else }}
+      name: barman-cloud.cloudnative-pg.io
+      parameters:
+        barmanObjectName: {{ $.Release.Name }}
+        serverName: {{ $.Release.Name }}
+      {{- end }}
+  {{- else }}
   plugins:
   {{- if .encrypted }}
   - name: pgbackrest.dalibo.com
@@ -31,6 +53,7 @@ spec:
     isWALArchiver: true
     parameters:
       barmanObjectName: {{ $.Release.Name }}
+  {{- end }}
   {{- end }}
   {{- end }}
   managed:

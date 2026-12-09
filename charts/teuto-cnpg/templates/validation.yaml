@@ -9,4 +9,7 @@
   {{- if not $destination.host }}
     {{- fail "backup.s3.path must contain a bucket name (s3://<bucket>/<path>) when encryption is activated" -}}
   {{- end }}
+  {{- if (.Values.backup.bootstrapRestore).enabled -}}
+    {{- fail "bootstrapRestore is not supported when encryption is activated" -}}
+  {{- end -}}
 {{- end }}
