@@ -33,6 +33,11 @@ spec:
       scale-down-utilization-threshold: 0.8
       skip-nodes-with-local-storage: false
     podDisruptionBudget: false
+    priorityClassName: system-cluster-critical
+    resources:
+      requests:
+        memory: 128Mi
+        cpu: 25m
     serviceMonitor:
       enabled: true
       namespace: {{ .Release.Namespace }}

@@ -78,6 +78,30 @@ controlPlane:
       memory: 2Gi
     limits:
       memory: 4Gi
+  etcd:
+    resources:
+      requests:
+        memory: 384Mi
+        cpu: 75m
+  controllerManager:
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 50m
+      limits:
+        memory: 1Gi
+  scheduler:
+    resources:
+      requests:
+        memory: 64Mi
+        cpu: 20m
+      limits:
+        memory: 256Mi
+  konnectivity:
+    resources:
+      requests:
+        memory: 32Mi
+        cpu: 20m
   etcdBackup: false
 
 oidcProviders:
