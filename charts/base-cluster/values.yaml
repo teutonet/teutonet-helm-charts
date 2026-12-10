@@ -97,7 +97,7 @@ global:
     image:
       registry: docker.io
       repository: grafana/grafana-image-renderer
-      tag: v5.12.12@sha256:7ec15ea713a82d0cc16aaf1575b5416a6f8b178f475f4d1685e3322a5ce3fae3
+      tag: v5.12.14@sha256:fa29ddbfb898d8ad4383257a8652123e9b7de706793d6a3cee204b532d20040a
   networkPolicy:
     type: none
     dnsLabels:
