@@ -31,9 +31,15 @@ spec:
     {{- end }}
     remediation:
       retries: -1
-  {{- with .timeout }}
+  {{- if or .timeout .retryUpgrade }}
   upgrade:
+    {{- with .timeout }}
     timeout: {{ . }}
+    {{- end }}
+    {{- if .retryUpgrade }}
+    remediation:
+      retries: -1
+    {{- end }}
   {{- end }}
   uninstall:
     disableWait: true
@@ -53,7 +59,7 @@ spec:
 {{- define "t8s-cluster.helm.resourceIntoCluster" -}}
   {{- $_ := mustMerge . (pick .context "Values" "Release" "Chart") -}}
   {{- $fullName := printf "%s-%s" .Release.Name .name -}}
-  {{- $bodyArgs := dict "context" .context "fullName" $fullName "name" .name "resource" .resource "additionalLabels" .additionalLabels "dependsOn" .dependsOn "render" .render "timeout" .timeout -}}
+  {{- $bodyArgs := dict "context" .context "fullName" $fullName "name" .name "resource" .resource "additionalLabels" .additionalLabels "dependsOn" .dependsOn "render" .render "timeout" .timeout "retryUpgrade" .retryUpgrade -}}
   {{- if .waitForCluster }}
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
