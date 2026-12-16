@@ -1,5 +1,21 @@
 # Changelog
 
+## [13.3.0](https://github.com/teutonet/teutonet-helm-charts/compare/base-cluster-v13.2.0...base-cluster-v13.3.0) (2026-12-16)
+
+
+### Features
+
+* **base-cluster:** generate flux GPG key with minimal gnupg image ([#2678](https://github.com/teutonet/teutonet-helm-charts/issues/2678)) ([d572de4](https://github.com/teutonet/teutonet-helm-charts/commit/d572de4e772af333a36a5bd156e2b194abab3bb8))
+
+
+### Miscellaneous Chores
+
+* **base-cluster/dependencies:** update dependency 15758 to v48 ([#2679](https://github.com/teutonet/teutonet-helm-charts/issues/2679)) ([f87ef9b](https://github.com/teutonet/teutonet-helm-charts/commit/f87ef9bb7a115c8317ccaf8a15c974feb148b444))
+* **base-cluster/dependencies:** update docker.io/fluxcd/flux-cli docker tag to v2.10.2 ([#2690](https://github.com/teutonet/teutonet-helm-charts/issues/2690)) ([5a8a98a](https://github.com/teutonet/teutonet-helm-charts/commit/5a8a98a60a6f2f9584a381853bd6c42a1695073a))
+* **base-cluster/dependencies:** update docker.io/grafana/grafana-image-renderer docker tag to v5.12.15 ([#2685](https://github.com/teutonet/teutonet-helm-charts/issues/2685)) ([f67c546](https://github.com/teutonet/teutonet-helm-charts/commit/f67c546323d728542df61211c9ab5c55975e20a1))
+* **base-cluster/dependencies:** update helm release trivy-operator to v0.39.0 ([#2672](https://github.com/teutonet/teutonet-helm-charts/issues/2672)) ([9122b42](https://github.com/teutonet/teutonet-helm-charts/commit/9122b42cde2d5da28b43adac57d62b733f281c0a))
+* **base-cluster/dependencies:** update registry.k8s.io/kubectl docker tag to v1.37.4 ([#2686](https://github.com/teutonet/teutonet-helm-charts/issues/2686)) ([8df16b5](https://github.com/teutonet/teutonet-helm-charts/commit/8df16b516c3450ec4cf70202876d69d06a61d0d8))
+
 ## [13.2.0](https://github.com/teutonet/teutonet-helm-charts/compare/base-cluster-v13.1.0...base-cluster-v13.2.0) (2026-12-07)
 
 
