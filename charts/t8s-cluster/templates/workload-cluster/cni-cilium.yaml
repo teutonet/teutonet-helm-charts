@@ -100,11 +100,27 @@ spec:
 
     policyDenyResponse: icmp
 
+    resources:
+      requests:
+        memory: 384Mi
+        cpu: 100m
+    certgen:
+      priorityClassName: system-cluster-critical
+      resources:
+        requests:
+          memory: 32Mi
+          cpu: 5m
+
     rollOutCiliumPods: true
     encryption:
       enabled: false
       nodeEncryption: false
     envoy:
+      priorityClassName: system-node-critical
+      resources:
+        requests:
+          memory: 32Mi
+          cpu: 10m
       prometheus:
         enabled: true
     hubble:
@@ -122,11 +138,27 @@ spec:
       relay:
         rollOutPods: true
         enabled: true
+        priorityClassName: system-cluster-critical
+        resources:
+          requests:
+            memory: 64Mi
+            cpu: 5m
         prometheus:
           enabled: true
       ui:
         rollOutPods: true
         enabled: true
+        priorityClassName: system-cluster-critical
+        backend:
+          resources:
+            requests:
+              memory: 48Mi
+              cpu: 5m
+        frontend:
+          resources:
+            requests:
+              memory: 16Mi
+              cpu: 5m
         podDisruptionBudget:
           enabled: true
       export:
@@ -136,6 +168,11 @@ spec:
           allowList:
             - '{"verdict":["DROPPED","ERROR"]}'
     operator:
+      priorityClassName: system-cluster-critical
+      resources:
+        requests:
+          memory: 128Mi
+          cpu: 10m
       rollOutPods: true
       prometheus:
         enabled: true

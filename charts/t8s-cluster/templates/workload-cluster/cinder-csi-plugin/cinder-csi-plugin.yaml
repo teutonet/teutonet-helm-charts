@@ -49,7 +49,30 @@ spec:
     csi:
       snapshotter:
         enabled: false
+      attacher:
+        resources: &sidecarResources
+          requests:
+            memory: 32Mi
+            cpu: 5m
+      provisioner:
+        resources: *sidecarResources
+      resizer:
+        resources: *sidecarResources
+      livenessprobe:
+        resources:
+          requests:
+            memory: 24Mi
+            cpu: 5m
+      nodeDriverRegistrar:
+        resources:
+          requests:
+            memory: 24Mi
+            cpu: 5m
       plugin:
+        resources:
+          requests:
+            memory: 32Mi
+            cpu: 10m
         {{- if ge (int .Values.version.minor) 32 }}
         extraArgs: |
           - --with-topology=false

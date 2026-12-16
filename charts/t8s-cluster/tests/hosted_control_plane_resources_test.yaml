@@ -1,0 +1,137 @@
+suite: hosted control plane resource requests and priority classes
+templates:
+  - templates/management-cluster/clusterClass/hostedControlPlaneTemplate/hostedControlPlaneTemplate.yaml
+release:
+  name: my-cluster
+set:
+  cloud: my-cloud
+  controlPlane.hosted: true
+kubernetesProvider:
+  scheme:
+    v1/Secret:
+      gvr:
+        version: v1
+        resource: secrets
+      namespaced: true
+tests:
+  - it: components get requests and a priority class
+    asserts:
+      - equal:
+          path: spec.template.spec.deployment.apiServer.resources
+          value:
+            requests:
+              memory: 2Gi
+              cpu: 250m
+            limits:
+              memory: 4Gi
+      - equal:
+          path: spec.template.spec.deployment.controllerManager.resources
+          value:
+            requests:
+              memory: 256Mi
+              cpu: 50m
+            limits:
+              memory: 1Gi
+      - equal:
+          path: spec.template.spec.deployment.scheduler.resources
+          value:
+            requests:
+              memory: 64Mi
+              cpu: 20m
+            limits:
+              memory: 256Mi
+      - equal:
+          path: spec.template.spec.deployment.apiServer.konnectivity.resources
+          value:
+            requests:
+              memory: 32Mi
+              cpu: 20m
+      - equal:
+          path: spec.template.spec.etcd.resources
+          value:
+            requests:
+              memory: 384Mi
+              cpu: 75m
+      - equal:
+          path: spec.template.spec.coredns.resources.requests
+          value:
+            memory: 64Mi
+            cpu: 20m
+      - equal:
+          path: spec.template.spec.konnectivityClient.resources.requests
+          value:
+            memory: 48Mi
+            cpu: 10m
+      - equal:
+          path: spec.template.spec.deployment.apiServer.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.template.spec.deployment.controllerManager.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.template.spec.deployment.scheduler.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.template.spec.etcd.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.template.spec.coredns.priorityClassName
+          value: system-cluster-critical
+      - equal:
+          path: spec.template.spec.konnectivityClient.priorityClassName
+          value: system-cluster-critical
+
+  - it: resources are overridable per component
+    set:
+      controlPlane:
+        resources:
+          requests:
+            cpu: 500m
+        etcd:
+          resources:
+            requests:
+              memory: 1Gi
+    asserts:
+      - equal:
+          path: spec.template.spec.deployment.apiServer.resources.requests.cpu
+          value: 500m
+      - equal:
+          path: spec.template.spec.etcd.resources.requests.memory
+          value: 1Gi
+
+  - it: apiserver cpu request is not defaulted above a configured cpu limit
+    set:
+      controlPlane:
+        resources:
+          limits:
+            cpu: 100m
+    asserts:
+      - equal:
+          path: spec.template.spec.deployment.apiServer.resources
+          value:
+            requests:
+              memory: 2Gi
+            limits:
+              memory: 4Gi
+              cpu: 100m
+
+  - it: etcd has resources and no backup without the backup secret
+    asserts:
+      - exists:
+          path: spec.template.spec.etcd.resources
+      - notExists:
+          path: spec.template.spec.etcd.backup
+
+  - it: etcd has backup next to the resources when the backup secret exists
+    kubernetesProvider:
+      objects:
+        - apiVersion: v1
+          kind: Secret
+          metadata:
+            name: etcd-backup
+            namespace: capi-hosted-control-plane-system
+    asserts:
+      - exists:
+          path: spec.template.spec.etcd.backup
+      - exists:
+          path: spec.template.spec.etcd.resources

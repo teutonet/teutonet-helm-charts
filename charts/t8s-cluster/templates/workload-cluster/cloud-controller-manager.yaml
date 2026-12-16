@@ -84,6 +84,10 @@ spec:
           {{- end }}
   values:
     priorityClassName: system-cluster-critical
+    resources:
+      requests:
+        memory: 48Mi
+        cpu: 10m
     # CoreDNS can't schedule before the CCM removes the uninitialized taints (kubeadm) or may sit on a node that is still uninitialized (hosted), and a CCM that can't resolve the apiserver/Keystone never initializes the nodes
     dnsPolicy: Default
   {{- if .Values.controlPlane.hosted }}
