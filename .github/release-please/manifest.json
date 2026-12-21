@@ -7,5 +7,5 @@
   "charts/oci-registry": "1.0.0",
   "charts/teuto-portal-k8s-worker": "3.5.0",
   "charts/ckan": "1.4.0",
-  "charts/teuto-cnpg": "3.1.0"
+  "charts/teuto-cnpg": "3.2.0"
 }
