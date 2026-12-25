@@ -55,6 +55,8 @@ spec:
             - name: CHECK_CACHE_DIGEST
               value: "true"
             {{- end }}
+            - name: LISTEN
+              value: 0.0.0.0:8080
             - name: UPSTREAM_CONFIG_FILE
               value: /upstream.yaml
             - name: DEFAULT_NAMESPACE
@@ -89,7 +91,7 @@ spec:
             {{- end }}
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
           volumeMounts:
             - mountPath: /upstream.yaml
               name: upstream
