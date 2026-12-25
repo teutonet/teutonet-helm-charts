@@ -1,6 +1,7 @@
-suite: kubelet serverTLSBootstrap
+suite: kubelet serving certificates
 templates:
   - templates/management-cluster/clusterClass/kubeadmControlPlaneTemplate/kubeadmControlPlaneTemplate.yaml
+  - templates/management-cluster/clusterClass/hostedControlPlaneTemplate/hostedControlPlaneTemplate.yaml
   - templates/management-cluster/clusterClass/bootstrapConfigTemplate/standardNodePoolBootstrapConfigTemplate.yaml
 release:
   name: my-cluster
@@ -26,3 +27,22 @@ tests:
       - matchRegex:
           path: spec.template.spec.files[1].content
           pattern: "serverTLSBootstrap: true"
+
+  - it: makes the kubeadm apiserver verify kubelets against the cluster CA
+    template: templates/management-cluster/clusterClass/kubeadmControlPlaneTemplate/kubeadmControlPlaneTemplate.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.kubeadmConfigSpec.clusterConfiguration.apiServer.extraArgs
+          content:
+            name: kubelet-certificate-authority
+            value: /etc/kubernetes/pki/ca.crt
+
+  - it: makes the hosted apiserver verify kubelets against the cluster CA
+    template: templates/management-cluster/clusterClass/hostedControlPlaneTemplate/hostedControlPlaneTemplate.yaml
+    set:
+      controlPlane:
+        hosted: true
+    asserts:
+      - equal:
+          path: spec.template.spec.deployment.apiServer.args.kubelet-certificate-authority
+          value: /etc/kubernetes/pki/ca.crt
