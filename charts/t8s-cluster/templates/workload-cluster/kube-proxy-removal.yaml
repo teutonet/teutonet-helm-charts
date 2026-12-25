@@ -24,6 +24,6 @@ this again, unless the removal didn't finish yet.
   {{- end -}}
   {{- if $needed -}}
     {{- $resource := .Files.Get "files/kube-proxy-removal.yaml" | replace "__KUBECTL_IMAGE__" (include "common.images.image" (dict "imageRoot" .Values.global.kubectl.image "global" .Values.global)) -}}
-    {{- include "t8s-cluster.helm.resourceIntoCluster" (dict "name" "kube-proxy-removal" "resource" $resource "context" $ "additionalLabels" (dict "app.kubernetes.io/component" "cni") "dependsOn" (list (dict "name" (printf "%s-cni" $.Release.Name) "namespace" $.Release.Namespace)) "timeout" (include "t8s-cluster.helm.daemonSetTimeout" (dict "context" $)) "waitForCluster" true) | nindent 0 -}}
+    {{- include "t8s-cluster.helm.resourceIntoCluster" (dict "name" "kube-proxy-removal" "resource" $resource "context" $ "additionalLabels" (dict "app.kubernetes.io/component" "cni") "dependsOn" (list (dict "name" (printf "%s-cni" $.Release.Name) "namespace" $.Release.Namespace)) "timeout" (include "t8s-cluster.helm.daemonSetTimeout" (dict "context" $)) "retryUpgrade" true "waitForCluster" true) | nindent 0 -}}
   {{- end -}}
 {{- end -}}
