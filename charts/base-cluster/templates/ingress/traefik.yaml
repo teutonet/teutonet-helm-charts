@@ -1,4 +1,5 @@
 {{- if eq .Values.ingress.provider "traefik" -}}
+{{- $isOVN := eq (include "base-cluster.ingress.isOVN" (dict "context" $)) "true" }}
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -39,6 +40,9 @@ spec:
     {{- end }}
     deployment:
       replicas: {{ .Values.ingress.replicas }}
+      {{- if $isOVN }}
+      minReadySeconds: 10
+      {{- end }}
     ports:
       web:
         http:
@@ -49,9 +53,15 @@ spec:
               permanent: true
         proxyProtocol:
           insecure: {{ include "base-cluster.ingress.useProxyProtocol" (dict "context" $) }}
+        {{- if $isOVN }}
+        transport: {{- include "base-cluster.ingress.traefik.ovnTransport" $ | nindent 10 }}
+        {{- end }}
       websecure:
         proxyProtocol:
           insecure: {{ include "base-cluster.ingress.useProxyProtocol" (dict "context" $) }}
+        {{- if $isOVN }}
+        transport: {{- include "base-cluster.ingress.traefik.ovnTransport" $ | nindent 10 }}
+        {{- end }}
       {{- range $name, $rawCfg := .Values.ingress.extraPorts }}
       {{- $cfg := include "base-cluster.ingress.extraPorts.normalize" (dict "cfg" $rawCfg) | fromYaml }}
       {{ $name }}:
@@ -62,6 +72,9 @@ spec:
         protocol: {{ $cfg.protocol }}
         proxyProtocol:
           insecure: {{ include "base-cluster.ingress.useProxyProtocol" (dict "context" $) }}
+        {{- if $isOVN }}
+        transport: {{- include "base-cluster.ingress.traefik.ovnTransport" $ | nindent 10 }}
+        {{- end }}
       {{- end }}
     service:
       annotations:
@@ -76,10 +89,18 @@ spec:
         {{- if .Values.ingress.IP }}
         loadbalancer.openstack.org/keep-floatingip: "true"
         {{- end }}
-      {{- if .Values.ingress.IP }}
+        {{- if $isOVN }}
+        loadbalancer.openstack.org/enable-health-monitor: "true"
+        {{- end }}
+      {{- if or .Values.ingress.IP $isOVN }}
       spec:
+        {{- if $isOVN }}
+        externalTrafficPolicy: Local
+        {{- end }}
+        {{- if .Values.ingress.IP }}
         loadBalancerIP: {{ .Values.ingress.IP | quote }}
         ipFamilyPolicy: PreferDualStack
+        {{- end }}
       {{- end }}
     ingressClass:
       isDefaultClass: false
@@ -123,4 +144,9 @@ spec:
           insecure: true
           {{- end }}
     {{- end }}
+{{- end -}}
+
+{{- define "base-cluster.ingress.traefik.ovnTransport" -}}
+lifeCycle:
+  requestAcceptGraceTimeout: 20s
 {{- end -}}

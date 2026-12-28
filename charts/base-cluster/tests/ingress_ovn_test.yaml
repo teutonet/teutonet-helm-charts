@@ -1,0 +1,130 @@
+suite: ingress behind an OVN load balancer
+templates:
+  - templates/ingress/traefik.yaml
+  - templates/ingress/envoy.yaml
+release:
+  name: base-cluster
+set:
+  global.baseDomain: example.com
+  global.clusterName: test
+kubernetesProvider:
+  scheme:
+    v1/Node:
+      gvr:
+        version: v1
+        resource: nodes
+      namespaced: false
+    v1/Secret:
+      gvr:
+        version: v1
+        resource: secrets
+      namespaced: true
+tests:
+  - it: traefik preserves the client IP and drains on rollouts with OVN
+    template: templates/ingress/traefik.yaml
+    set:
+      ingress.provider: traefik
+      ingress.extraPorts.mqtt: 1883
+    kubernetesProvider:
+      objects:
+        - &node
+          apiVersion: v1
+          kind: Node
+          metadata:
+            name: worker-1
+          spec:
+            providerID: openstack://region/some-uuid
+        - &ovn
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: cloud-config
+            namespace: kube-system
+          data:
+            cloud.conf: W0xvYWRCYWxhbmNlcl0KbGItcHJvdmlkZXIgPSBvdm4K
+    asserts:
+      - equal:
+          path: spec.values.service.spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.values.service.annotations["loadbalancer.openstack.org/enable-health-monitor"]
+          value: "true"
+      - equal:
+          path: spec.values.deployment.minReadySeconds
+          value: 10
+      - equal:
+          path: spec.values.ports.web.transport.lifeCycle.requestAcceptGraceTimeout
+          value: 20s
+      - equal:
+          path: spec.values.ports.websecure.transport.lifeCycle.requestAcceptGraceTimeout
+          value: 20s
+      - equal:
+          path: spec.values.ports.mqtt.transport.lifeCycle.requestAcceptGraceTimeout
+          value: 20s
+
+  - it: traefik keeps the OVN settings next to a static IP and a forced proxy protocol setting
+    template: templates/ingress/traefik.yaml
+    set:
+      ingress.provider: traefik
+      ingress.IP: 192.0.2.1
+      ingress.useProxyProtocol: false
+    kubernetesProvider:
+      objects:
+        - *node
+        - *ovn
+    asserts:
+      - equal:
+          path: spec.values.service.spec
+          value:
+            externalTrafficPolicy: Local
+            loadBalancerIP: 192.0.2.1
+            ipFamilyPolicy: PreferDualStack
+
+  - it: traefik is unchanged without OVN
+    template: templates/ingress/traefik.yaml
+    set:
+      ingress.provider: traefik
+      ingress.extraPorts.mqtt: 1883
+    kubernetesProvider:
+      objects:
+        - *node
+    asserts:
+      - notExists:
+          path: spec.values.service.spec
+      - notExists:
+          path: spec.values.service.annotations["loadbalancer.openstack.org/enable-health-monitor"]
+      - notExists:
+          path: spec.values.deployment.minReadySeconds
+      - notExists:
+          path: spec.values.ports.web.transport
+      - notExists:
+          path: spec.values.ports.websecure.transport
+      - notExists:
+          path: spec.values.ports.mqtt.transport
+
+  - it: envoy requests a health monitor with OVN
+    template: templates/ingress/envoy.yaml
+    documentIndex: 1
+    set:
+      ingress.provider: envoy
+    kubernetesProvider:
+      objects:
+        - *node
+        - *ovn
+    asserts:
+      - matchRegex:
+          path: spec.values.static
+          pattern: 'loadbalancer.openstack.org/enable-health-monitor: "true"'
+
+  - it: envoy is unchanged without OVN
+    template: templates/ingress/envoy.yaml
+    documentIndex: 1
+    set:
+      ingress.provider: envoy
+    kubernetesProvider:
+      objects:
+        - *node
+    asserts:
+      - notMatchRegex:
+          path: spec.values.static
+          pattern: enable-health-monitor

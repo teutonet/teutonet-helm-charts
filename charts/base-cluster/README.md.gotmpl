@@ -156,6 +156,33 @@ The chart supports three ingress controllers:
    - Cannot be adopted directly from `nginx` - there is no dual-mode path for that
      combination, migrate to `traefik` first, then to `envoy`
 
+#### Client IP behind an OVN load balancer
+
+The OVN load balancer on OpenStack cannot send proxy protocol. To keep the real
+client IP, the chart detects OVN (`lb-provider` in the cloud config, the same
+detection as `ingress.useProxyProtocol: auto`) and then:
+
+- `traefik`: sets `externalTrafficPolicy: Local` on the Service, requests a health
+  monitor, keeps a terminating pod accepting requests for 20s and sets
+  `minReadySeconds: 10`, so the load balancer can take a node out before its pod
+  stops
+- `envoy`: requests a health monitor, its Service already uses
+  `externalTrafficPolicy: Local` by default
+- `nginx`: not handled, the client IP is still replaced by a node IP. ingress-nginx
+  is retired upstream, switch to `traefik`
+
+Keep in mind:
+
+- only nodes running an ingress pod receive traffic, and the load balancer balances
+  per node, not per pod
+- a pod which dies without shutting down (OOM kill, node failure, force delete)
+  causes failed requests for some tens of seconds, until the health monitor has
+  taken its node out
+- the 20s cover a health monitor with a delay of 5s and 3 retries. With slower
+  monitor settings in your cloud config, rollouts can drop requests
+- upgrading an existing installation switches the Service and restarts the ingress
+  controller, expect some failed requests while this happens
+
 #### TLS
 
 1. add `kubernetes.io/tls-acme: "true"` to your Ingress's annotations
