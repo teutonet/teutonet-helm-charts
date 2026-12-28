@@ -114,6 +114,9 @@ spec:
           {{- if .Values.ingress.IP }}
           loadbalancer.openstack.org/keep-floatingip: "true"
           {{- end }}
+          {{- if eq (include "base-cluster.ingress.isOVN" (dict "context" $)) "true" }}
+          loadbalancer.openstack.org/enable-health-monitor: "true"
+          {{- end }}
         {{- if .Values.ingress.IP }}
         loadBalancerIP: {{ .Values.ingress.IP | quote }}
         {{- end }}

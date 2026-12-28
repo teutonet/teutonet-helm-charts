@@ -154,7 +154,16 @@ tests:
             version: v1
             resource: services
           namespaced: true
+        v1/Node:
+          gvr:
+            version: v1
+            resource: nodes
+          namespaced: false
       objects:
+        - apiVersion: v1
+          kind: Node
+          metadata:
+            name: worker-1
         - apiVersion: v1
           kind: Service
           metadata:
